@@ -1,6 +1,7 @@
 import {
   convertToModelMessages,
   createUIMessageStreamResponse,
+  generateId,
   isStepCount,
   streamText,
   tool,
@@ -16,8 +17,11 @@ import {
   createChatHistory,
   createRateLimit,
 } from "@upstash/agentkit-ai-sdk";
+import { Redis } from "@upstash/redis";
 
 // Every helper uses Redis.fromEnv(), so it reads UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN.
+
+const redis = Redis.fromEnv();
 
 // One JSON document per chat, keyed by user and chat id.
 export const history = createChatHistory();
@@ -35,6 +39,12 @@ export const globalRatelimit = createRateLimit({
 });
 
 const MAX_MESSAGES = 100;
+
+// One reply at a time per chat. saveChat replaces the whole transcript, so two overlapping
+// turns (say, from two tabs) would each save their own copy and the later one would drop the other.
+// The TTL frees the lock if the server dies mid-reply.
+const LOCK_SECONDS = 120;
+const lockKey = (userId: string, chatId: string) => `chat-lock:${userId}:${chatId}`;
 
 // A slow tool that calls a public API. Its results are cached in Redis for 10 minutes.
 const getWeather = tool({
@@ -81,40 +91,59 @@ export async function streamChat({
   chatId: string;
   message: UIMessage;
 }): Promise<Response> {
-  const stored = await history.getChat({ userId, sessionId: chatId });
-  if ((stored?.messages.length ?? 0) >= MAX_MESSAGES) {
-    return new Response("This chat is full. Start a new chat.", { status: 400 });
+  const lock = lockKey(userId, chatId);
+  const acquired = await redis.set(lock, 1, { nx: true, ex: LOCK_SECONDS });
+  if (!acquired) {
+    return new Response("A reply is still being written for this chat. Try again when it finishes.", { status: 409 });
   }
-  const messages = [...(stored?.messages ?? []), message];
-  const tools = {
-    ...memory.tools({ userId }),
-    ...cachedTools({ get_weather: getWeather }, { userId, ttlSeconds: 600 }),
-  };
+  const release = () => redis.del(lock).catch(() => {});
 
-  const result = streamText({
-    model,
-    instructions: `You are a friendly assistant. Save facts the user tells you about themselves.\n\n${memory.instructions}`,
-    messages: await convertToModelMessages(messages, { tools }),
-    tools,
-    stopWhen: isStepCount(5),
-    prepareStep: memory.prepareStep({ userId }), // adds relevant memories to the instructions
-  });
+  try {
+    const stored = await history.getChat({ userId, sessionId: chatId });
+    if ((stored?.messages.length ?? 0) >= MAX_MESSAGES) {
+      await release();
+      return new Response("This chat is full. Start a new chat.", { status: 400 });
+    }
+    const messages = [...(stored?.messages ?? []), message];
+    const tools = {
+      ...memory.tools({ userId }),
+      ...cachedTools({ get_weather: getWeather }, { userId, ttlSeconds: 600 }),
+    };
 
-  return createUIMessageStreamResponse({
-    stream: toUIMessageStream({
-      stream: result.stream,
+    const result = streamText({
+      model,
+      instructions: `You are a friendly assistant. Save facts the user tells you about themselves.\n\n${memory.instructions}`,
+      messages: await convertToModelMessages(messages, { tools }),
       tools,
-      originalMessages: messages,
-      onFinish: async ({ messages }) => {
-        await history.saveChat({
-          userId,
-          sessionId: chatId,
-          messages,
-          title: stored ? undefined : textOf(message).slice(0, 60),
-        });
-        // Chats and memories share one search index. Wait for it so the sidebar shows them right away.
-        await history.searchIndex.waitIndexing();
-      },
-    }),
-  });
+      stopWhen: isStepCount(5),
+      prepareStep: memory.prepareStep({ userId }), // adds relevant memories to the instructions
+    });
+
+    return createUIMessageStreamResponse({
+      stream: toUIMessageStream({
+        stream: result.stream,
+        tools,
+        originalMessages: messages,
+        // Give the assistant message a stable id, so reloaded chats have unique ids and React keys.
+        generateMessageId: generateId,
+        onFinish: async ({ messages }) => {
+          try {
+            await history.saveChat({
+              userId,
+              sessionId: chatId,
+              messages,
+              title: stored ? undefined : textOf(message).slice(0, 60),
+            });
+            // Chats and memories share one search index. Wait for it so the sidebar shows them right away.
+            await history.searchIndex.waitIndexing();
+          } finally {
+            await release();
+          }
+        },
+      }),
+    });
+  } catch (error) {
+    await release();
+    throw error;
+  }
 }

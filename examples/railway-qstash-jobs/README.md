@@ -21,7 +21,7 @@ The page at `/` lets you enqueue a job and watch it finish.
 | `GET /` | Page to enqueue jobs and see their status |
 | `POST /api/jobs` | Publishes a job with 3 [retries](https://upstash.com/docs/qstash/features/retry), an optional [`delay`](https://upstash.com/docs/qstash/features/delay) in seconds and an optional [`dedupId`](https://upstash.com/docs/qstash/features/deduplication). Returns the QStash `messageId`. |
 | `POST /api/jobs/process` | The worker. [Verifies the signature](https://upstash.com/docs/qstash/howto/signature) on the raw body and URL, returns 401 otherwise, then runs the job. |
-| `POST /api/schedules` | Creates the hourly [schedule](https://upstash.com/docs/qstash/features/schedules) `jobs-cleanup`. Safe to call again: it updates the same schedule. |
+| `POST /api/schedules` | Creates the hourly [schedule](https://upstash.com/docs/qstash/features/schedules) `jobs-cleanup-<deployment>`. Safe to call again: it updates the same schedule. |
 | `POST /api/jobs/cleanup` | Called by the schedule. Signature-verified. Drops finished jobs older than an hour. |
 | `GET /api/jobs` | The last 50 jobs |
 | `GET /health` | Health check |
@@ -92,5 +92,6 @@ To test against QStash in the cloud, create the credentials in the [Upstash Cons
 | `QSTASH_NEXT_SIGNING_KEY` | Yes | Verifies requests after a key rotation |
 | `QSTASH_URL` | No | QStash API URL. Set it only for the local dev server. |
 | `APP_URL` | No | Public URL QStash calls back. Defaults to `https://${RAILWAY_PUBLIC_DOMAIN}`, then `http://localhost:${PORT}`. |
+| `CLEANUP_SCHEDULE_ID` | No | Id of the cleanup schedule. Defaults to one derived from the Railway service and environment, or from the public host, so deployments that share a QStash token don't overwrite each other's schedule. |
 | `RAILWAY_PUBLIC_DOMAIN` | Set by Railway | The service's public domain |
 | `PORT` | Set by Railway | Port to listen on. Defaults to 3000. |

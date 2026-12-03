@@ -152,11 +152,23 @@ app.post("/api/jobs/cleanup", async (c) => {
   return c.json({ removed });
 });
 
-// Creates (or updates) the hourly cleanup schedule. A fixed scheduleId makes this
+// QStash replaces a schedule when it gets the same scheduleId, so the id has to be unique
+// per deployment: otherwise a staging app sharing the QStash token would take over
+// production's schedule. On Railway the service and environment ids stay the same when
+// the domain changes; elsewhere the public host is used. CLEANUP_SCHEDULE_ID overrides it.
+const railwayId =
+  process.env.RAILWAY_SERVICE_ID && process.env.RAILWAY_ENVIRONMENT_ID
+    ? `${process.env.RAILWAY_SERVICE_ID.slice(0, 8)}-${process.env.RAILWAY_ENVIRONMENT_ID.slice(0, 8)}`
+    : undefined;
+const cleanupScheduleId =
+  process.env.CLEANUP_SCHEDULE_ID ||
+  `jobs-cleanup-${(railwayId ?? new URL(appUrl).host).replace(/[^a-zA-Z0-9-]/g, "-")}`;
+
+// Creates (or updates) the hourly cleanup schedule. A stable scheduleId makes this
 // idempotent: calling it again overwrites the same schedule.
 app.post("/api/schedules", async (c) => {
   const { scheduleId } = await qstash.schedules.create({
-    scheduleId: "jobs-cleanup",
+    scheduleId: cleanupScheduleId,
     destination: `${appUrl}/api/jobs/cleanup`,
     cron: "0 * * * *",
     retries: 3,
