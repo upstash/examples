@@ -1,0 +1,9 @@
+node_modules
+.next
+next-env.d.ts
+*.tsbuildinfo
+.env
+.env.local
+
+# The repo root ignores lockfiles; Railway needs this one.
+!package-lock.json
