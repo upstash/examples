@@ -19,9 +19,11 @@ Open `/` in a browser to try each feature and see the headers.
 
 ## Deploy on Railway
 
-The one-click template link will be added here once the template is published.
+[![Deploy on Railway](https://railway.com/button.svg)](https://railway.com/deploy/upstash-redis-api-starter?referralCode=JN1RxX&utm_medium=integration&utm_source=template&utm_campaign=generic)
 
-To deploy it yourself, create a Railway service from this repository and set, in the service settings:
+The template asks for `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN`.
+
+To deploy it yourself without the template, create a Railway service from this repository and set, in the service settings:
 
 - Root Directory: `examples/railway-redis-api-starter`
 - Config-as-code path: `/examples/railway-redis-api-starter/railway.json` (Railway does not look for it under the root directory)
