@@ -30,9 +30,9 @@ Try it: send "I live in Lisbon and I like jazz.", then click **New chat** and as
 
 ## Deploy on Railway
 
-The Railway template link will be added here once the template is published.
+[![Deploy on Railway](https://railway.com/button.svg)](https://railway.com/deploy/ai-chat-with-memory?referralCode=JN1RxX&utm_medium=integration&utm_source=template&utm_campaign=generic)
 
-When you deploy, set the variables listed in [Environment variables](#environment-variables). `railway.json` sets the build and start commands and a healthcheck on `/health`.
+The template asks for the variables listed in [Environment variables](#environment-variables). The service builds with `npm run build`, starts with `npm start` and uses `/health` as its healthcheck.
 
 ## Run locally
 
