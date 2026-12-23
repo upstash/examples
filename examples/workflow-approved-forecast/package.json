@@ -1,0 +1,16 @@
+{
+  "name": "workflow-approved-forecast",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/forecast.test.mjs",
+    "demo": "node --env-file=.env demo.mjs"
+  },
+  "dependencies": {
+    "@hono/node-server": "2.1.13",
+    "@primitivesystemsdev/sdk": "0.2.0",
+    "@upstash/workflow": "1.6.0",
+    "hono": "4.13.23",
+    "zod": "4.6.7"
+  }
+}
