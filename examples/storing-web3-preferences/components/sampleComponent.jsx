@@ -27,8 +27,6 @@ export default function Showcase(parameters) {
 
   const items = [];
   if (userSettings) {
-    const obj = userSettings[0];
-
     for (const key in userSettings) {
       items.push(
         <li key={key}>
@@ -46,7 +44,7 @@ export default function Showcase(parameters) {
       if (userSettings["greetingMessage"]) {
         setGreetingMessage(userSettings["greetingMessage"]);
       } else {
-        setGreetingMessage("patladi");
+        setGreetingMessage("Anonymous Person");
       }
     }
   }

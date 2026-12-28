@@ -17,41 +17,40 @@ author: "burak-upstash"
   </p>
 </div>
 
-Web app that users connect to via Metamask. Using public adresses of the wallet, stores cross or in-platform preferences.
+A web app that users connect to with MetaMask. It stores the preferences of a user in Upstash Redis, with the public address of the wallet as the key.
+
+The address is not proof of ownership: anyone can send it to the API. In production, ask the user to sign a message (for example with [Sign-In with Ethereum](https://eips.ethereum.org/EIPS/eip-4361)) before you store anything.
 
 ## Deploy to Vercel
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fupstash%2Fexamples%2Ftree%2Fmaster%2Fexamples%2Fweb3-preferences&integration-ids=oac_V3R1GIpkoJorr6fqyiwdhl17)
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fupstash%2Fexamples%2Ftree%2Fmain%2Fexamples%2Fstoring-web3-preferences&env=UPSTASH_REDIS_REST_URL,UPSTASH_REDIS_REST_TOKEN)
 
-Or run manually:
+## Getting Started
 
 1. Clone the repo
    ```sh
    git clone https://github.com/upstash/examples.git
-   cd examples/storing-web3-preferences
+   cd examples/examples/storing-web3-preferences
    ```
-2. Install NPM packages
+2. Install the packages
    ```sh
-   pnpm install
+   npm install
    ```
-3. Enter your secrets in `.env`
-
-   ```.env
-   UPSTASH_REDIS_REST_URL=""
-   UPSTASH_REDIS_REST_TOKEN=""
-   ```
-
-4. Run the app
+3. Create a Redis database in the [Upstash Console](https://console.upstash.com) and set `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` in `.env.local`
    ```sh
-   pnpm dev
+   cp .env.example .env.local
    ```
-5. Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+4. Start the development server
+   ```sh
+   npm run dev
+   ```
+5. Open [http://localhost:3000](http://localhost:3000) with your browser.
 
 ### Learn More
 
 To learn more about Upstash and its services, check out the following resources:
 
-- [Documentation](https://docs.upstash.com)
+- [Documentation](https://upstash.com/docs)
 - [Website](https://upstash.com)
 - [Blog](https://upstash.com/blog)
 - [Console](https://console.upstash.com)

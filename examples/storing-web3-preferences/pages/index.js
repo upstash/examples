@@ -61,6 +61,7 @@ export default function Home() {
     if (accountAddress) {
       const res = await fetch("/api/store", {
         method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           accountID: accountAddress,
           themePreference: themePreference,
@@ -98,7 +99,7 @@ export default function Home() {
   }
 
   async function takeGreetingMessage(e) {
-    if (e.keyCode === 13) {
+    if (e.key === "Enter") {
       const message = e.target.value;
       setGreetingMessage(message);
       console.log(message);

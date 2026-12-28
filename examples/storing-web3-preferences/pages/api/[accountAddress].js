@@ -3,7 +3,9 @@ const redis = Redis.fromEnv();
 
 export default async function handler(req, res) {
   const accountID = req.query.accountAddress;
-  console.log("accountID:", accountID);
+  if (!/^0x[0-9a-fA-F]{40}$/.test(accountID)) {
+    return res.status(400).json({ error: "accountAddress must be an Ethereum address" });
+  }
 
   const getResult = await redis.get(accountID);
 
