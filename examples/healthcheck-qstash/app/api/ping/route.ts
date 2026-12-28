@@ -1,32 +1,34 @@
-import { NextResponse, NextRequest } from "next/server";
-import axios from "axios";
-import { RedisClient } from "@/app/libs/redis-client";
+import { NextResponse } from "next/server";
+import { redis } from "@/app/libs/redis-client";
+import { getHealthcheck, getSessionToken, pingKey, pingUrl, type Ping } from "@/app/libs/healthcheck";
 
-const redis = RedisClient();
+async function getCurrent() {
+  const sessionToken = await getSessionToken();
+  const healthcheck = sessionToken && (await getHealthcheck(sessionToken));
+  return healthcheck ? { sessionToken, url: healthcheck.url } : undefined;
+}
 
-export async function POST(req: NextRequest) {
-  const data = await req.json();
+const notFound = () => NextResponse.json({ error: "Create a schedule first" }, { status: 404 });
 
-  const { sessionToken } = data;
-  const currentDate = new Date();
-  const time =
-    currentDate.getHours().toString().padStart(2, "0") +
-    ":" +
-    currentDate.getMinutes().toString().padStart(2, "0");
+// The last 20 results
+export async function GET() {
+  const current = await getCurrent();
+  if (!current) return notFound();
+  const pings = await redis.json.get<Ping[]>(pingKey(current.sessionToken, current.url), "$[-20:]");
+  return NextResponse.json(pings ?? []);
+}
 
-  const currentTime = Date.now();
-  await axios.get(`${data.url}`);
-  const pingTime = Date.now() - currentTime;
+// Ping now, without waiting for the schedule
+export async function POST() {
+  const current = await getCurrent();
+  if (!current) return notFound();
+  return NextResponse.json(await pingUrl(current.sessionToken, current.url));
+}
 
-  const pingData = {
-    time: time,
-    ping: pingTime,
-  };
-
-  await redis.json.arrappend(
-    `ping_data:${sessionToken}:${data.url}`,
-    "$",
-    JSON.stringify(pingData)
-  );
-  return NextResponse.json({ ping: pingTime, time: time });
+// Reset the results
+export async function DELETE() {
+  const current = await getCurrent();
+  if (!current) return notFound();
+  await redis.del(pingKey(current.sessionToken, current.url));
+  return NextResponse.json({ message: "Reset" });
 }

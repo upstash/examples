@@ -1,35 +1,13 @@
-import { NextResponse, NextRequest } from "next/server";
-import { verifySignatureEdge } from "@upstash/qstash/dist/nextjs";
-import axios from "axios";
-import { RedisClient } from "@/app/libs/redis-client";
+import { verifySignatureAppRouter } from "@upstash/qstash/nextjs";
+import { NextResponse } from "next/server";
+import { getHealthcheck, pingUrl } from "@/app/libs/healthcheck";
 
-const redis = RedisClient();
+// QStash calls this route on the schedule. The signature proves that the request comes from QStash.
+export const POST = verifySignatureAppRouter(async (request: Request) => {
+  const { sessionToken } = await request.json();
 
-export const POST = verifySignatureEdge(handler);
+  const healthcheck = await getHealthcheck(sessionToken);
+  if (!healthcheck) return NextResponse.json({ message: "Healthcheck was deleted" });
 
-async function handler(request: NextRequest) {
-  const { url, sessionToken } = await request.json();
-
-  const currentDate = new Date();
-  const time =
-    currentDate.getHours().toString().padStart(2, "0") +
-    ":" +
-    currentDate.getMinutes().toString().padStart(2, "0");
-  const currentTime = Date.now();
-
-  await axios.get(`${url}`);
-  const pingTime = Date.now() - currentTime;
-
-  const pingData = {
-    time: time,
-    ping: pingTime,
-  };
-
-  await redis.json.arrappend(
-    `ping_data:${sessionToken}:${url}`,
-    "$",
-    JSON.stringify(pingData)
-  );
-
-  return NextResponse.json({ ping: pingTime, time: time });
-}
+  return NextResponse.json(await pingUrl(sessionToken, healthcheck.url));
+});

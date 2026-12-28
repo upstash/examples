@@ -6,8 +6,7 @@ stack: ["Next.js"]
 platforms: ["Vercel"]
 use_cases: ["Task Scheduling", "State Store"]
 preview_url: https://healthcheck.upstash.app
-deploy_to_vercel_url: "https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fupstash%2Fhealthcheck-example&env=QSTASH_CURRENT_SIGNING_KEY,QSTASH_NEXT_SIGNING_KEY,NEXT_PUBLIC_UPSTASH_REDIS_REST_URL,NEXT_PUBLIC_UPSTASH_REDIS_REST_TOKEN,QSTASH_REST_TOKEN,APP_URL
-"
+deploy_to_vercel_url: "https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fupstash%2Fhealthcheck-example&env=QSTASH_CURRENT_SIGNING_KEY,QSTASH_NEXT_SIGNING_KEY,NEXT_PUBLIC_UPSTASH_REDIS_REST_URL,NEXT_PUBLIC_UPSTASH_REDIS_REST_TOKEN,QSTASH_REST_TOKEN,APP_URL"
 author: "fahreddinozcan"
 ---
 
@@ -17,42 +16,59 @@ author: "fahreddinozcan"
   <h3 align="center">Health Check Application</h3>
 
   <p align="center">
-    Create an serverless health check service using QStash and Upstash Redis
+    Create a serverless health check service using QStash and Upstash Redis
   </p>
 </div>
 
-Welcome! This example showcases a uptime monitoring system to observe the stability of your API endpoints and web applications. It uses QStash for task scheduling, Upstash Redis as state store and Next.js, combined with beautiful ShadnUI.
+This example monitors the uptime of a website or an API without a long running server. It uses QStash to schedule the checks, Upstash Redis to store the state and the results, and Next.js for the page and the routes.
 
-# Project Details
+## How it works
 
-The goal of this project is to create a serverless uptime status checker, without any long running server. To achieve this, we deploy Vercel Edge functions with Next.js, and schedule a job to this endpoints with QStash. Within these functions, we perform the ping operation and write the results to Upstash Redis using the proper data structures. On visit, we retrieve the data in Redis and render the page with Server Side Rendering. There are some additional features that uses Upstash management APIs.
+- `proxy.ts` gives every visitor a random session token in an HTTP-only cookie. The token is the key of the visitor's data in Redis.
+- `app/api/updateSchedule` creates, updates and deletes a [QStash schedule](https://upstash.com/docs/qstash/features/schedules).
+- QStash calls `app/edge/ping` on that schedule. The route [verifies the signature](https://upstash.com/docs/qstash/howto/signature), requests the URL and appends the latency and the time to a [JSON](https://upstash.com/docs/redis/sdks/ts/commands/json/arrappend) array in Redis.
+- `app/api/ping` returns the last results. The page polls it every 4 seconds.
 
-## Scheduling Health Check for Specific Endpoint
+The Redis and QStash tokens are only used on the server.
 
-We will develop a system designed to consistently monitor the uptime of your endpoint or website. This includes the capability to create, modify, and delete schedules in QStash using its management API. The health and latency data collected will be securely stored in our Redis database, ensuring efficient tracking and accessibility.
+## Run it locally
 
-## Storing the Data
+1. Clone the repo and install the packages
+   ```sh
+   git clone https://github.com/upstash/examples.git
+   cd examples/examples/healthcheck-qstash
+   npm install
+   ```
+2. QStash can not call `localhost`, so start the [local QStash server](https://upstash.com/docs/qstash/howto/local-development). It prints the values of the `QSTASH_` variables.
+   ```sh
+   npx @upstash/qstash-cli@latest dev
+   ```
+3. Copy `.env.example` to `.env.local`. Fill in the QStash values, and the REST URL and token of a Redis database from the [Upstash Console](https://console.upstash.com).
+4. Start the app and open [http://localhost:3000](http://localhost:3000)
+   ```sh
+   npm run dev
+   ```
 
-In this project, we'll utilize redis extensively. Initially, we'll implement state management using tokens. Each user, upon their first visit, will receive a unique token. This token will be instrumental in associating and storing user-specific data. We plan to utilize the Redis JSON structure to store our latency data along with precise timestamps, ensuring structured and searchable data storage. For the client-side, a long polling method will be employed to seamlessly fetch and update this data on our Next.js frontend, enabling real-time data interaction and display.
+## Deployment
 
-# Deployment
-
-You can deploy the project using the **Deploy to Vercel** button located in the left sidebar. Alternatively, you can initiate the deployment by creating a new repository from the source code. To deploy, you'll need the credentials below in your environment variables. It's possible to get the necessary credentials from Upstash Console.
+Import your copy of this project in Vercel, or run `npx vercel` in this directory, and set these environment variables. `APP_URL` is the URL of the deployment, for example `https://my-healthcheck.vercel.app`.
 
 ```
+UPSTASH_REDIS_REST_URL=
+UPSTASH_REDIS_REST_TOKEN=
+QSTASH_TOKEN=
 QSTASH_CURRENT_SIGNING_KEY=
 QSTASH_NEXT_SIGNING_KEY=
-NEXT_PUBLIC_UPSTASH_REDIS_REST_URL=
-NEXT_PUBLIC_UPSTASH_REDIS_REST_TOKEN=
-QSTASH_REST_TOKEN=
-APP_URL=<YOUR_DEPLOYMENT_URL>
+APP_URL=
 ```
+
+Every visitor can create a schedule, and the server requests the URL they enter. Add authentication before you make your own deployment public.
 
 ### Learn More
 
 To learn more about Upstash and its services, check out the following resources:
 
-- [Documentation](https://docs.upstash.com)
+- [Documentation](https://upstash.com/docs)
 - [Website](https://upstash.com)
 - [Blog](https://upstash.com/blog)
 - [Console](https://console.upstash.com)
