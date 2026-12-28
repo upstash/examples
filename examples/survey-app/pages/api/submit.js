@@ -1,26 +1,19 @@
 import { Redis } from "@upstash/redis";
 
+const redis = Redis.fromEnv();
+
 const submitHandler = async (req, res) => {
   const body = req.body;
 
-  console.log({ body });
-
   // Prepare data to be insert into DB
   const data = {
-    rating: String(body.rating) || "0",
-    recommendation: String(body.recommendation) || "false",
-    comment: String(body.comment) || "",
+    rating: String(body.rating ?? "0"),
+    recommendation: String(body.recommendation ?? "false"),
+    comment: String(body.comment ?? ""),
   };
 
   // generate a random id
-  const id = Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15);
-
-  // Insert data into Upstash redis
-
-  const redis = new Redis({
-    token: "INSERT_YOUR_TOKEN",
-    url: "INSERT_YOUR_URL",
-  });
+  const id = crypto.randomUUID();
 
   try {
     //Store the survey data

@@ -1,16 +1,15 @@
 import { Redis } from "@upstash/redis";
 
+const redis = Redis.fromEnv();
+
 const resultsHandler = async (req, res) => {
-  // Retrieve data from redis
-
-  const redis = new Redis({
-    token: "INSERT_YOUR_TOKEN",
-    url: "INSERT_YOUR_URL",
-  });
-
   try {
     //Find all the entries in the set
     const entries = await redis.smembers("entries");
+    if (entries.length === 0) {
+      return res.status(200).json({ success: true, message: "No entries yet", data: [] });
+    }
+
     //Get all survey entries by id/key
     //To run multiple queries at once, Upstash supports the use of the pipeline command. This way we can run multiple queries at once and get the results in a single call.
     const p = redis.pipeline();
