@@ -35,7 +35,7 @@ function adapt_visitors(visitors: (string | number)[]): Visit[] {
 	for (let i = 0; i < visitors.length; i += 2) {
 		const member = visitors[i] as string;
 		const score = visitors[i + 1] as number;
-		adapted.push({ city: member, count: score });
+		adapted.push({ city: decodeURIComponent(member), count: score });
 	}
 	return adapted;
 }

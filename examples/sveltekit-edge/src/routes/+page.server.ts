@@ -2,7 +2,8 @@ import type { Actions, PageServerLoad } from './$types';
 import { get_visitors, get_city, add_visitor } from '#lib/data.ts';
 
 export const load = (async ({ request }) => {
-	const current_city = get_city(request);
+	// Vercel URL-encodes the city name
+	const current_city = decodeURIComponent(get_city(request));
 	const visited = await get_visitors();
 
 	return {
