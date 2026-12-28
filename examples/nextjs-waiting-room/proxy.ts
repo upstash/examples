@@ -1,5 +1,5 @@
 import { Redis } from "@upstash/redis";
-import { NextFetchEvent, NextRequest, NextResponse } from "next/server";
+import { NextResponse, type NextRequest } from "next/server";
 
 const COOKIE_NAME_ID = "__waiting_room_id";
 const COOKIE_NAME_TIME = "__waiting_room_last_update_time";
@@ -12,19 +12,18 @@ export const config = {
   matcher: ["/"],
 };
 
-export default async function middleware(req: NextRequest, ev: NextFetchEvent) {
+export async function proxy(req: NextRequest) {
   const userId = req.cookies.get(COOKIE_NAME_ID)?.value ?? makeid(8);
 
   const size = await redis.dbsize();
 
-  console.log(`current capacity:${size}`);
   // there is enough capacity
   if (size < TOTAL_ACTIVE_USERS) {
     return getDefaultResponse(req, userId);
   } else {
     // site capacity is full
-    const user = await redis.get(userId);
-    if (user === "1") {
+    const isActive = await redis.exists(userId);
+    if (isActive) {
       // the user has already active session
       return getDefaultResponse(req, userId);
     } else {
@@ -101,6 +100,6 @@ const default_html = `
     <p>
               Visit this site from a different browser, you will be forwarded to the waiting room when the capacity is full.
     </p>
-  <p>  Check <a href='//github.com/upstash/redis-examples/tree/master/nextjs-waiting-room' style={{"color": "blue"}}>this project </a> to set up a waiting room for your website.</p>
+  <p>  Check <a href='https://github.com/upstash/examples/tree/main/examples/nextjs-waiting-room'>this project </a> to set up a waiting room for your website.</p>
 </div>
 `;
