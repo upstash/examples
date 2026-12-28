@@ -63,15 +63,9 @@ export default function Home({ views }) {
 }
 
 export async function getServerSideProps(ctx) {
-  // get current path
-  const key = ctx.req.url;
-  // get current views
-  const views = await redis.get(key);
-  // increment views by one
-  await redis.incr(key);
+  // increment the views of the current path, INCR returns the new value
+  const views = await redis.incr(ctx.resolvedUrl);
   return {
-    props: {
-      views: views ? parseInt(views) : 0,
-    },
+    props: { views },
   };
 }
