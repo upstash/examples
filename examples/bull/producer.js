@@ -1,15 +1,25 @@
-const Queue = require("bull");
+const { Queue } = require("bullmq");
 
-const settings = {
-  stalledInterval: 0, // How often check for stalled jobs (use 0 for never checking).
-  guardInterval: 3000000, // Poll interval for delayed jobs and added jobs.
-  drainDelay: 300, // A timeout for when the queue is in drained state (empty waiting for jobs).
-};
-const videoQueue = new Queue("video transcoding", "REDIS_URL");
+if (!process.env.REDIS_URL) {
+  throw new Error("REDIS_URL is not set");
+}
 
-videoQueue.add({ video: "http://example.com/aa.mov" });
-videoQueue.add({ video: "http://example.com/bbb.mov" });
-videoQueue.add({ video: "http://example.com/ccc.mov" });
-videoQueue.add({ video: "http://example.com/vvv.mov" });
-videoQueue.add({ video: "http://example.com/ddd.mov" });
-videoQueue.add({ video: "http://example.com/fff.mov" });
+const videoQueue = new Queue("video transcoding", {
+  connection: { url: process.env.REDIS_URL },
+});
+videoQueue.on("error", (err) => console.error("Queue error", err));
+
+async function main() {
+  await videoQueue.addBulk(
+    ["aa", "bbb", "ccc", "vvv", "ddd", "fff"].map((name) => ({
+      name: "transcode",
+      data: { video: `http://example.com/${name}.mov` },
+    })),
+  );
+  await videoQueue.close();
+}
+
+main().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});
