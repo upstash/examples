@@ -249,19 +249,35 @@ const countries = [
   { name: "Zimbabwe", code: "ZW" },
 ];
 
+if (!process.env.REDIS_URL) {
+  throw new Error("Set REDIS_URL. See .env.example.");
+}
+
 const client = new Redis(process.env.REDIS_URL);
+const pipeline = client.pipeline();
 
 for (const country of countries) {
   const term = country.name.toUpperCase();
   const terms = [];
 
-  for (let i = 1; i < term.length; i++) {
+  for (let i = 1; i <= term.length; i++) {
     terms.push(0);
     terms.push(term.substring(0, i));
   }
   terms.push(0);
   terms.push(`${term}*`);
-  (async () => {
-    await client.zadd("terms", ...terms);
-  })();
+  pipeline.zadd("terms", ...terms);
 }
+
+pipeline
+  .exec()
+  .then((results) => {
+    const failed = results.find(([error]) => error);
+    if (failed) throw failed[0];
+    console.log(`Added ${countries.length} countries`);
+  })
+  .catch((error) => {
+    console.error(error);
+    process.exitCode = 1;
+  })
+  .finally(() => client.disconnect());

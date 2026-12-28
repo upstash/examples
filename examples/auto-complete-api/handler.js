@@ -1,15 +1,19 @@
 "use strict";
 
 const Redis = require("ioredis");
-if (typeof client === "undefined") {
-  const client = new Redis(process.env.REDIS_URL);
+
+if (!process.env.REDIS_URL) {
+  throw new Error("Set REDIS_URL. See .env.example.");
 }
+
+// Created once per Lambda instance, and reused by the invocations it handles
+const client = new Redis(process.env.REDIS_URL);
+
 const headers = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Credentials": true,
 };
 
-module.exports.query = async (event, context, callback) => {
+module.exports.query = async (event) => {
   if (!event.queryStringParameters || !event.queryStringParameters.term) {
     return {
       statusCode: 400,

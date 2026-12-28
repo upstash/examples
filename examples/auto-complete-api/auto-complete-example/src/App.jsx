@@ -2,6 +2,12 @@ import React from "react";
 import Autosuggest from "react-autosuggest";
 import "./App.css";
 
+const API_URL = import.meta.env.VITE_API_URL;
+
+if (!API_URL) {
+  throw new Error("Set VITE_API_URL. See .env.example.");
+}
+
 // When suggestion is clicked, Autosuggest needs to populate the input
 // based on the clicked suggestion. Teach Autosuggest how to calculate the
 // input value for every given suggestion.
@@ -22,6 +28,7 @@ class App extends React.Component {
     this.state = {
       value: "",
       suggestions: [],
+      error: "",
     };
   }
 
@@ -34,18 +41,21 @@ class App extends React.Component {
   // Autosuggest will call this function every time you need to update suggestions.
   // You already implemented this logic above, so just use it.
   onSuggestionsFetchRequested = ({ value }) => {
-    fetch(`https://wfgz7cju24.execute-api.us-east-1.amazonaws.com/query?term=${value}`)
-      .then((res) => res.json())
-      .then(
-        (data) => {
-          console.log(data);
-          this.setState({
-            suggestions: data.result,
-          });
-          return data.result;
-        },
-        (error) => {},
-      );
+    fetch(`${API_URL}/query?term=${encodeURIComponent(value)}`)
+      .then((res) => {
+        if (!res.ok) throw new Error(`The API returned ${res.status}`);
+        return res.json();
+      })
+      .then((data) => {
+        // Ignore the response if the user has typed more in the meantime
+        if (value === this.state.value) {
+          this.setState({ suggestions: data.result, error: "" });
+        }
+      })
+      .catch((error) => {
+        console.error(error);
+        this.setState({ suggestions: [], error: "Could not load the suggestions." });
+      });
   };
 
   // Autosuggest will call this function every time you need to clear suggestions.
@@ -56,7 +66,7 @@ class App extends React.Component {
   };
 
   render() {
-    const { value, suggestions } = this.state;
+    const { value, suggestions, error } = this.state;
 
     // Autosuggest will pass through all these props to the input.
     const inputProps = {
@@ -77,11 +87,12 @@ class App extends React.Component {
             renderSuggestion={renderSuggestion}
             inputProps={inputProps}
           />
+          {error && <p role="alert">{error}</p>}
         </header>
         <div className="bloglink">
           This is a sample application of "Autocomplete API with Serverless Redis". <br />
           See{" "}
-          <a style={{ color: "#ddd" }} href="http://docs.upstash.com/tutorials/auto_complete_with_serverless_redis">
+          <a style={{ color: "#ddd" }} href="https://upstash.com/docs/redis/tutorials/auto_complete_with_serverless_redis">
             the blog post.
           </a>
         </div>
