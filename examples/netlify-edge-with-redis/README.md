@@ -20,11 +20,38 @@ author: "noahfschr"
 
 Example project which accesses Upstash Redis from Netlify Edge Functions.
 
+### Run Locally
+
+Inside a Git repository, the Netlify CLI takes the root of the repository as the project directory. Copy this directory out of the clone first:
+
+```bash
+cp -r examples/netlify-edge-with-redis ~/netlify-edge-with-redis
+cd ~/netlify-edge-with-redis
+```
+
+Copy `.env.example` to `.env`, fill in the REST URL and token of your database, and run:
+
+```bash
+npm install
+npm run dev
+```
+
+Open http://localhost:8888/test.
+
+### Deploy
+
+```bash
+npx netlify login
+npx netlify init
+npx netlify env:import .env
+npm run deploy
+```
+
 ### Learn More
 
 To learn more about Upstash and its services, check out the following resources:
 
-- [Documentation](https://docs.upstash.com)
+- [Documentation](https://upstash.com/docs)
 - [Website](https://upstash.com)
 - [Blog](https://upstash.com/blog)
 - [Console](https://console.upstash.com)

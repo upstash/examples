@@ -1,17 +1,29 @@
-import { Router } from "flight-path";
+/// <reference types="@fastly/js-compute" />
+import { SecretStore } from "fastly:secret-store";
 import { Redis } from "@upstash/redis/fastly";
 
-const router = new Router();
+addEventListener("fetch", (event) => event.respondWith(handleRequest(event.request)));
 
-const redis = new Redis({
-  url: "https://eu1-liberal-cat-31266.upstash.io",
-  token: "AX-XACQgOwNjExYWQwM2Y5NzkzNGU3NWFkO3443yujM2NDJkYjM=",
-  backend: "upstash-db",
-});
+async function getSecret(name) {
+  const secret = await new SecretStore("upstash").get(name);
+  if (!secret) {
+    throw new Error(`${name} is missing from the "upstash" secret store`);
+  }
+  return secret.plaintext();
+}
 
-router.get("/", async (req, res) => {
+async function handleRequest(request) {
+  if (new URL(request.url).pathname !== "/") {
+    return new Response("Not found", { status: 404 });
+  }
+
+  const redis = new Redis({
+    url: await getSecret("UPSTASH_REDIS_REST_URL"),
+    token: await getSecret("UPSTASH_REDIS_REST_TOKEN"),
+    // The name of the backend in fastly.toml
+    backend: "upstash-db",
+  });
+
   const count = await redis.incr("count");
-  res.send(`Fastly with Upstash! Count: ${count}`);
-});
-
-router.listen();
+  return new Response(`Fastly with Upstash! Count: ${count}`);
+}

@@ -22,16 +22,31 @@ author: "noahfschr"
 See the [tutorial](https://upstash.com/docs/redis/tutorials/edge_leaderboard).
 
 ## Run the Example
-- Copy `wrangler.toml.example` to `wrangler.toml`
-- Replace TOKEN with [Upstash](https://upstash.com) Database REST Token
-- Replace account_id with Cloudflare account id.
-- Run `wrangler dev`
+
+- Copy `.dev.vars.example` to `.dev.vars`
+- Fill in the REST URL and token of your [Upstash](https://upstash.com) database
+- Run `npm install` and `npm run dev`
+
+```bash
+curl -X POST 'http://localhost:8787/?player=ada&score=42'
+curl http://localhost:8787/
+```
+
+The leaderboard is cached for 10 seconds with the [Cache API](https://developers.cloudflare.com/workers/runtime-apis/cache/), so a new score can take that long to appear. On a `workers.dev` domain the Cache API does nothing. Use a custom domain to benefit from it.
+
+## Deploy
+
+```bash
+npx wrangler secret put UPSTASH_REDIS_REST_URL
+npx wrangler secret put UPSTASH_REDIS_REST_TOKEN
+npm run deploy
+```
 
 ### Learn More
 
 To learn more about Upstash and its services, check out the following resources:
 
-- [Documentation](https://docs.upstash.com)
+- [Documentation](https://upstash.com/docs)
 - [Website](https://upstash.com)
 - [Blog](https://upstash.com/blog)
 - [Console](https://console.upstash.com)

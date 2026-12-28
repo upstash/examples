@@ -1,12 +1,35 @@
-# This file describes a Fastly Compute@Edge package. To learn more visit:
-# https://developer.fastly.com/reference/fastly-toml/
+# This file describes a Fastly Compute package. To learn more visit:
+# https://www.fastly.com/documentation/reference/compute/fastly-toml/
 
 authors = ["enes@upstash.com"]
-description = "Example of using Upstash with Fastly Compute@Edge"
+description = "Example of using Upstash with Fastly Compute"
 language = "javascript"
-manifest_version = 2
+manifest_version = 3
 name = "fastly-upstash"
-service_id = "PASTE_YOUR_SERVICE_ID"
+service_id = ""
 
+[scripts]
+build = "npm run build"
+
+# Used by `fastly compute serve`. The secrets are read from environment variables.
 [local_server.backends.upstash-db]
-url = "https://eu1-liberal-cat-31266.upstash.io"
+url = "https://YOUR_ENDPOINT.upstash.io"
+
+[[local_server.secret_stores.upstash]]
+key = "UPSTASH_REDIS_REST_URL"
+env = "UPSTASH_REDIS_REST_URL"
+
+[[local_server.secret_stores.upstash]]
+key = "UPSTASH_REDIS_REST_TOKEN"
+env = "UPSTASH_REDIS_REST_TOKEN"
+
+# Used by the first `fastly compute publish`, which asks for the values
+[setup.backends.upstash-db]
+description = "Host of your Upstash Redis database, without https://"
+port = 443
+
+[setup.secret_stores.upstash.items.UPSTASH_REDIS_REST_URL]
+description = "UPSTASH_REDIS_REST_URL of your database"
+
+[setup.secret_stores.upstash.items.UPSTASH_REDIS_REST_TOKEN]
+description = "UPSTASH_REDIS_REST_TOKEN of your database"

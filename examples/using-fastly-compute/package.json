@@ -1,26 +1,24 @@
 {
   "name": "fastly-upstash-example",
   "version": "0.2.0",
+  "private": true,
+  "type": "module",
   "main": "src/index.js",
   "author": "woverton@fastly.com",
   "license": "MIT",
   "engines": {
-    "node": "^16"
+    "node": ">=22"
   },
   "devDependencies": {
-    "core-js": "^3.32.0",
-    "webpack": "^5.88.2",
-    "webpack-cli": "^5.1.4"
+    "@fastly/cli": "^18.0.0"
   },
   "dependencies": {
-    "@fastly/js-compute": "^3.1.1",
-    "@upstash/redis": "^1.22.0",
-    "flight-path": "^1.0.13"
+    "@fastly/js-compute": "^4.4.2",
+    "@upstash/redis": "^1.41.1"
   },
   "scripts": {
-    "prebuild": "webpack",
-    "build": "js-compute-runtime --skip-pkg bin/index.js bin/main.wasm",
-    "deploy": "npm run build && fastly compute deploy",
+    "build": "js-compute-runtime src/index.js bin/main.wasm",
+    "deploy": "fastly compute publish",
     "dev": "fastly compute serve --watch"
   }
 }

@@ -20,11 +20,31 @@ author: "enesakar"
 
 See the [article](https://upstash.com/docs/redis/tutorials/cloudflare_workers_with_redis).
 
+The Worker reads the country of the visitor from the `CF-IPCountry` header and returns the greeting stored in Redis under that key.
+
+### Run Locally
+
+Set a greeting in the CLI tab of the [Upstash Console](https://console.upstash.com), for example `SET US "Good morning!"`. Then copy `.dev.vars.example` to `.dev.vars`, fill in the REST URL and token of your database, and run:
+
+```bash
+npm install
+npm run dev
+curl -H 'CF-IPCountry: US' http://localhost:8787/
+```
+
+### Deploy
+
+```bash
+npx wrangler secret put UPSTASH_REDIS_REST_URL
+npx wrangler secret put UPSTASH_REDIS_REST_TOKEN
+npm run deploy
+```
+
 ### Learn More
 
 To learn more about Upstash and its services, check out the following resources:
 
-- [Documentation](https://docs.upstash.com)
+- [Documentation](https://upstash.com/docs)
 - [Website](https://upstash.com)
 - [Blog](https://upstash.com/blog)
 - [Console](https://console.upstash.com)

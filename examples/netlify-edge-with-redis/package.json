@@ -1,15 +1,17 @@
 {
   "name": "netlify-edge-upstash",
   "version": "1.0.0",
-  "description": "Example project which use Upstash",
-  "main": "index.js",
+  "private": true,
+  "description": "Example project which uses Upstash",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "dev": "netlify dev",
+    "deploy": "netlify deploy --prod"
   },
-  "repository": {
-    "type": "git",
-    "url": "git@github-enes:enesakar/netlify-edge-upstash.git"
+  "license": "ISC",
+  "dependencies": {
+    "@upstash/redis": "^1.41.1"
   },
-  "author": "",
-  "license": "ISC"
+  "devDependencies": {
+    "netlify-cli": "^27.33.0"
+  }
 }
