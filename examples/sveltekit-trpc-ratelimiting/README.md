@@ -1,7 +1,7 @@
 ---
 title: SvelteKit Todo App with Redis
 products: ["redis"]
-stack: ["Sveltekit"]
+stack: ["SvelteKit"]
 languages: ["ts"]
 use_cases: ["Ratelimit"]
 author: "multiplehats"

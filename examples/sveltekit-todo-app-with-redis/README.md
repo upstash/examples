@@ -1,7 +1,7 @@
 ---
 title: Sveltekit Todo App
 products: ["redis"]
-stack: ["Sveltekit"]
+stack: ["SvelteKit"]
 platforms: ["Vercel"]
 languages: ['ts']
 use_cases: ["State Store", "Session Management"]

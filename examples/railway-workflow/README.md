@@ -1,8 +1,9 @@
 ---
 title: Upstash Workflow on Railway
-products: ["qstash", "workflow"]
+products: ["qstash"]
 stack: ["Hono", "Node.js"]
-use_cases: ["Durable workflows", "Background jobs"]
+use_cases: ["Workflow", "Background Jobs"]
+languages: ["ts"]
 platforms: ["Railway"]
 author: "CahidArda"
 ---

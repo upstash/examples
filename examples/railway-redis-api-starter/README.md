@@ -2,7 +2,8 @@
 title: "Redis API starter on Railway"
 products: ["redis"]
 stack: ["Hono", "Node.js"]
-use_cases: ["Caching", "SessionManagement", "Ratelimit"]
+use_cases: ["Caching", "Session Management", "Ratelimit"]
+languages: ["ts"]
 platforms: ["Railway"]
 author: "CahidArda"
 ---

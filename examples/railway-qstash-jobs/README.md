@@ -2,7 +2,8 @@
 title: QStash Background Jobs on Railway
 products: ["qstash"]
 stack: ["Node.js", "Hono"]
-use_cases: ["Background Jobs", "Cron"]
+use_cases: ["Background Jobs", "Task Scheduling"]
+languages: ["ts"]
 platforms: ["Railway"]
 author: "CahidArda"
 ---

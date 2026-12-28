@@ -1,7 +1,8 @@
 ---
 title: "@upstash/query with Next.js"
 products: ["redis"]
-stack: ["Next.js", "Vercel"]
+stack: ["Next.js"]
+platforms: ["Vercel"]
 languages: ["ts"]
 use_cases: ["Data Storage"]
 blog_url: "https://upstash.com/blog/query"
