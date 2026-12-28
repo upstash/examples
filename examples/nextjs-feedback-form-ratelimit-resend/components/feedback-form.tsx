@@ -20,13 +20,11 @@ import { useToast } from "./ui/use-toast";
 const formSchema = z.object({
   name: z.string().min(2),
   number: z.string().min(2).max(50),
-  email: z.string().min(2).max(50),
+  email: z.email(),
   message: z.string().min(5),
 });
 
-interface FeedbackFormProps {}
-
-export const FeedbackForm: React.FC<FeedbackFormProps> = ({}) => {
+export const FeedbackForm = () => {
   const router = useRouter();
   const { toast } = useToast();
   const form = useForm<z.infer<typeof formSchema>>({
@@ -46,28 +44,25 @@ export const FeedbackForm: React.FC<FeedbackFormProps> = ({}) => {
       await axios.post(`/api/email`, values);
       form.reset();
       toast({
-        title: "Feedback successfully send",
+        title: "Feedback sent",
         description: "We will contact you back as soon as possible.",
         variant: "default",
       });
       router.refresh();
     } catch (error) {
-      if (error instanceof AxiosError) {
-        if (error.response?.status === 429) {
-          return toast({
-            title: "Too many request.",
-            description: "Try in an hour.",
-            variant: "green",
-          });
-        }
-      } else {
-        console.error(error);
-        toast({
-          title: "Failed to send information",
-          description: "Make sure all fields are filled up.",
+      if (error instanceof AxiosError && error.response?.status === 429) {
+        return toast({
+          title: "Too many requests",
+          description: "Try again in two minutes.",
           variant: "destructive",
         });
       }
+      console.error(error);
+      toast({
+        title: "Failed to send the feedback",
+        description: "Something went wrong. Please try again.",
+        variant: "destructive",
+      });
     }
   };
 
@@ -77,14 +72,14 @@ export const FeedbackForm: React.FC<FeedbackFormProps> = ({}) => {
     <Form {...form}>
       <form
         onSubmit={form.handleSubmit(onSubmit)}
-        className="flex flex-col w-full grid-cols-12 gap-2 px-2 py-4 mt-5 border rounded-lg md:px-4 focus-within:shadow-sm max-w-lg"
+        className="mt-6 flex flex-col gap-5 rounded-md border bg-card p-5"
       >
-        <FormLabel className="mt-3">Name</FormLabel>
         <FormField
           control={form.control}
           name="name"
           render={({ field }) => (
             <FormItem>
+              <FormLabel>Name</FormLabel>
               <FormControl>
                 <Input placeholder="Your name" {...field} />
               </FormControl>
@@ -92,12 +87,12 @@ export const FeedbackForm: React.FC<FeedbackFormProps> = ({}) => {
             </FormItem>
           )}
         />
-        <FormLabel className="mt-3">Contact Number</FormLabel>
         <FormField
           control={form.control}
           name="number"
           render={({ field }) => (
             <FormItem>
+              <FormLabel>Contact Number</FormLabel>
               <FormControl>
                 <Input placeholder="Your number" {...field} />
               </FormControl>
@@ -105,12 +100,12 @@ export const FeedbackForm: React.FC<FeedbackFormProps> = ({}) => {
             </FormItem>
           )}
         />
-        <FormLabel className="mt-3">Email</FormLabel>
         <FormField
           control={form.control}
           name="email"
           render={({ field }) => (
             <FormItem>
+              <FormLabel>Email</FormLabel>
               <FormControl>
                 <Input placeholder="Your email" {...field} />
               </FormControl>
@@ -118,12 +113,12 @@ export const FeedbackForm: React.FC<FeedbackFormProps> = ({}) => {
             </FormItem>
           )}
         />
-        <FormLabel className="mt-3">Message</FormLabel>
         <FormField
           control={form.control}
           name="message"
           render={({ field }) => (
             <FormItem>
+              <FormLabel>Message</FormLabel>
               <FormControl>
                 <Textarea placeholder="Your feedback/message" {...field} />
               </FormControl>
@@ -134,7 +129,7 @@ export const FeedbackForm: React.FC<FeedbackFormProps> = ({}) => {
 
         <Button
           type="submit"
-          className="mt-5 w-fit"
+          className="w-fit"
           disabled={isLoading || !form.formState.isValid}
         >
           Submit

@@ -9,3 +9,5 @@ tsconfig.tsbuildinfo
 .projects/vault
 .env
 .env.local
+next-env.d.ts
+*.tsbuildinfo

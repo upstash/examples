@@ -1,7 +1,5 @@
 "use client";
 
-import { useEffect, useState } from "react";
-
 import { Button } from "@/components/ui/button";
 import { Modal } from "@/components/ui/modal";
 
@@ -18,20 +16,10 @@ export const WarningModal: React.FC<WarningModalProps> = ({
   onConfirm,
   loading
 }) => {
-  const [isMounted, setIsMounted] = useState(false);
-
-  useEffect(() => {
-    setIsMounted(true);
-  }, []);
-
-  if (!isMounted) {
-    return null;
-  }
-
   return (
     <Modal
       title="Are you sure?"
-      description="All associated data related with this post will be DELETED forever."
+      description="This deletes the todo from the database."
       isOpen={isOpen}
       onClose={onClose}
     >

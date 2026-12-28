@@ -1,51 +1,34 @@
-import "styles/globals.css";
+import "@/styles/globals.css";
 
-import React from "react";
 import type { AppProps } from "next/app";
-import Header from "components/Header";
-import ReadBlogPost from "components/ReadBlogPost";
 import Head from "next/head";
 
 function MyApp({ Component, pageProps }: AppProps) {
   return (
-    <>
+    <main className="mx-auto max-w-2xl px-4 py-12">
       <Head>
         <title>Covid Tracker</title>
         <link rel="icon" href="/favicon.ico" />
       </Head>
 
-      <Header
-        breadcrumbOptions={{
-          showRoot: false,
-          data: [
-            {
-              name: "redis-examples",
-              url: "https://github.com/upstash/redis-examples",
-            },
-            {
-              name: "next-caching-with-redis",
-              url: "https://github.com/upstash/redis-examples/tree/master/next-caching-with-redis",
-            },
-          ],
-        }}
-      />
-
-      <ReadBlogPost>
-        This is a sample project for the blogpost{" "}
+      <h1 className="text-2xl font-semibold">Covid Tracker</h1>
+      <p className="mt-1 text-sm text-neutral-600 dark:text-neutral-400">
+        The 10 countries with the most cases, cached in Redis for a minute. Read{" "}
+        <a className="underline" href="https://upstash.com/blog/nextjs-caching-with-redis">
+          the blog post
+        </a>{" "}
+        or{" "}
         <a
-          className="text-primary-600"
-          target="_blank"
-          rel="noopener noreferrer"
-          href="https://blog.upstash.com/nextjs-caching-with-redis"
+          className="underline"
+          href="https://github.com/upstash/examples/tree/main/examples/next-caching-with-redis"
         >
-          Speed up your Next.js application using Serverless Redis for caching.
+          the source
         </a>
-      </ReadBlogPost>
+        .
+      </p>
 
-      <div className="mx-auto w-full max-w-3xl py-20 px-6">
-        <Component {...pageProps} />
-      </div>
-    </>
+      <Component {...pageProps} />
+    </main>
   );
 }
 

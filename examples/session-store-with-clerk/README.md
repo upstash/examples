@@ -27,7 +27,7 @@ This repository contains a comprehensive shopping application, built to demonstr
 
 - Clerk: For secure user authentication, including sign-up, sign-in, and sign-out processes.
 - Next.js: As the frontend framework to build a reactive user interface.
-  Upstash Redis: As the backend datastore for managing user sessions and cart data.
+- Upstash Redis: As the backend datastore for managing user sessions and cart data.
 - QStash: For scheduling emails based on user interactions.
 - Upstash Ratelimit: To implement rate-limiting features for preventing misuse.
 
@@ -61,18 +61,38 @@ This repository contains a comprehensive shopping application, built to demonstr
 
 ## How to Get Started
 
-- Clone the repository.
-- Install dependencies by running npm install.
-- Set up your Clerk, Upstash Redis, QStash, and Upstash Ratelimit accounts.
-- Populate the .env file with your API keys.
-- Run the project locally using npm run dev.
-- Feel free to clone, modify, and deploy this project as per your requirements.
+1. Clone the repository and install the packages.
+   ```sh
+   git clone https://github.com/upstash/examples.git
+   cd examples/examples/session-store-with-clerk
+   npm install
+   ```
+2. Copy `.env.example` to `.env.local`.
+3. Create an application in the [Clerk dashboard](https://dashboard.clerk.com), and copy the publishable key and the secret key.
+4. Create a Redis database in the [Upstash Console](https://console.upstash.com), and copy the REST URL and token.
+5. Create an API key in [Resend](https://resend.com/api-keys). Until you verify a domain and set `RESEND_FROM`, Resend only delivers to the address of your own Resend account.
+6. QStash can not call `localhost`, so start the [local QStash server](https://upstash.com/docs/qstash/howto/local-development). It prints the values of the `QSTASH_` variables.
+   ```sh
+   npx @upstash/qstash-cli@latest dev
+   ```
+7. Run the project with `npm run dev` and open [http://localhost:3000](http://localhost:3000).
+
+Emails are sent one day after the event. Set `MAIL_DELAY=10s` to try them out. In production, set `APP_URL` to the URL of your deployment.
+
+## Where to look
+
+- `lib/store.ts`: the cart is a Redis hash per user, with the Clerk user id in the key.
+- `app/actions.ts`: server actions that change the cart and the ratings, and schedule or cancel emails. They take the user from the Clerk session.
+- `lib/mails.ts`: schedules and cancels the emails with QStash.
+- `app/api/send`: QStash calls this route to send an email. It verifies the QStash signature.
+
+The Redis, QStash and Resend credentials are only used on the server.
 
 ### Learn More
 
 To learn more about Upstash and its services, check out the following resources:
 
-- [Documentation](https://docs.upstash.com)
+- [Documentation](https://upstash.com/docs)
 - [Website](https://upstash.com)
 - [Blog](https://upstash.com/blog)
 - [Console](https://console.upstash.com)

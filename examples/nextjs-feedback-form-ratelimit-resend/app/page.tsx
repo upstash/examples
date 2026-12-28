@@ -1,19 +1,19 @@
 import { FeedbackForm } from "@/components/feedback-form";
 import { ModeToggle } from "@/components/mode-toggle";
-import FeedbackFormEmail from "@/email/create-email-from-form";
 
 export default function Home() {
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center p-5">
-      <ModeToggle />
-      <h1 className="text-xl font-semibold">Feedback Form</h1>
+    <main className="mx-auto max-w-2xl px-4 py-12">
+      <div className="flex items-start justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-semibold">Feedback Form</h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Sends the message with Resend. Upstash Redis limits how often each visitor can send one.
+          </p>
+        </div>
+        <ModeToggle />
+      </div>
       <FeedbackForm />
-      {/* <FeedbackFormEmail
-        message="something"
-        email="xyz@gmail.com"
-        name="Trace"
-        number="123456789"
-      /> */}
     </main>
   );
 }

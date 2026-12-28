@@ -1,93 +1,47 @@
-import { NextRequest, NextResponse } from "next/server";
-import { RedisClient } from "@/app/libs/redis-client";
-import type { CreateScheduleRequest } from "@upstash/qstash";
+import { Client } from "@upstash/qstash";
+import { NextResponse } from "next/server";
+import { getHealthcheck, getSessionToken, pingKey, sessionKey } from "@/app/libs/healthcheck";
+import { redis } from "@/app/libs/redis-client";
+import { schedules } from "@/app/libs/schedules";
 
-const qstashRestToken = process.env.QSTASH_REST_TOKEN as string;
+// Reads QSTASH_TOKEN, and QSTASH_URL if it is set
+const qstash = new Client();
 
-const redis = RedisClient();
+const isHttpUrl = (value: unknown) =>
+  typeof value === "string" && URL.canParse(value) && /^https?:$/.test(new URL(value).protocol);
 
-const listSchedules = async () => {
-  const res = await fetch("https://qstash.upstash.io/v2/schedules", {
-    headers: {
-      Authorization: `Bearer ${qstashRestToken}`,
-    },
-  });
-  const schedules = await res.json();
-  return schedules;
-};
+// Create the schedule, or update it if it exists
+export async function POST(request: Request) {
+  const sessionToken = await getSessionToken();
+  if (!sessionToken) return NextResponse.json({ error: "No session" }, { status: 401 });
 
-const removeSchedule = async (scheduleId: string) => {
-  const res = await fetch(
-    `https://qstash.upstash.io/v2/schedules/${scheduleId}`,
-    {
-      method: "DELETE",
-      headers: {
-        Authorization: `Bearer ${qstashRestToken}`,
-      },
-    }
-  );
-  return res;
-};
-
-const getSchedule = async (scheduleId: string) => {
-  const res = await fetch(
-    `https://qstash.upstash.io/v2/schedules/${scheduleId}`,
-    {
-      headers: {
-        Authorization: `Bearer ${qstashRestToken}`,
-      },
-    }
-  );
-  const schedule = await res.json();
-  return schedule;
-};
-
-const createSchedule = async (
-  schedule: CreateScheduleRequest,
-  sessionToken: string
-) => {
-  const res = await fetch(
-    `https://qstash.upstash.io/v2/schedules/${process.env.APP_URL}/edge/ping`,
-    {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${qstashRestToken}`,
-        "Upstash-Cron": schedule.cron,
-      },
-      body: JSON.stringify({
-        url: schedule.destination,
-        sessionToken: sessionToken,
-      }),
-    }
-  );
-
-  const createdScheduleId = await res.json();
-
-  return createdScheduleId;
-};
-export async function POST(request: NextRequest) {
-  const body = await request.json();
-  const { sessionToken, create } = body;
-
-  if (!create) {
-    const currentScheduleId = (await redis.hget(
-      `session_data:${sessionToken}`,
-      "scheduleId"
-    )) as string;
-    const lastSchedule = await getSchedule(currentScheduleId);
-
-    await removeSchedule(lastSchedule.scheduleId);
+  const { url, schedule } = await request.json();
+  if (!isHttpUrl(url) || !Object.hasOwn(schedules, schedule)) {
+    return NextResponse.json({ error: "Enter an http(s) URL and pick a schedule" }, { status: 400 });
   }
 
-  const newSchedule = await createSchedule(body, sessionToken);
+  const previous = await getHealthcheck(sessionToken);
+  if (previous && previous.url !== url) await redis.del(pingKey(sessionToken, previous.url));
 
-  await redis.hset(`session_data:${sessionToken}`, {
-    scheduleId: newSchedule.scheduleId,
-    url: body.destination,
-    schedule: body.cron,
+  // QStash replaces a schedule when you create one with the same id
+  const { scheduleId } = await qstash.schedules.create({
+    scheduleId: `healthcheck-${sessionToken}`,
+    destination: `${process.env.APP_URL}/edge/ping`,
+    cron: schedule,
+    body: JSON.stringify({ sessionToken }),
+    headers: { "Content-Type": "application/json" },
   });
+  await redis.hset(sessionKey(sessionToken), { url, schedule, scheduleId });
 
-  const finalSchedules = await listSchedules();
+  return NextResponse.json({ message: "Saved" });
+}
 
-  return NextResponse.json({ finalSchedules });
+export async function DELETE() {
+  const sessionToken = await getSessionToken();
+  const healthcheck = sessionToken && (await getHealthcheck(sessionToken));
+  if (!healthcheck) return NextResponse.json({ error: "There is no schedule" }, { status: 404 });
+
+  await qstash.schedules.delete(healthcheck.scheduleId);
+  await redis.del(sessionKey(sessionToken), pingKey(sessionToken, healthcheck.url));
+  return NextResponse.json({ message: "Deleted" });
 }

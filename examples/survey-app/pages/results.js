@@ -1,31 +1,52 @@
+import Head from "next/head";
+import Link from "next/link";
 import { useEffect, useState } from "react";
 
-import styles from "../styles/Results.module.css";
-
 export default function Results() {
-  const [surveyData, setSurveyData] = useState([]);
+  const [surveyData, setSurveyData] = useState();
+  const [error, setError] = useState(false);
 
   useEffect(() => {
     fetch("/api/results")
-      .then((res) => res.json())
-      .then((response) => setSurveyData(response.data));
+      .then((res) => {
+        if (!res.ok) throw new Error(`Request failed with ${res.status}`);
+        return res.json();
+      })
+      .then((response) => setSurveyData(response.data))
+      .catch((error) => {
+        console.error(error);
+        setError(true);
+      });
   }, []);
 
   return (
-    <div className={styles.container}>
-      {surveyData.map((data) => (
-        <div key={data.id}>
-          <p>
-            <strong>Rating:</strong> {data.rating}
-          </p>
-          <p>
-            <strong>Recommendation:</strong> {data.recommendation}
-          </p>
-          <p>
-            <strong>Comment:</strong> {data.comment}
-          </p>
-        </div>
+    <main>
+      <Head>
+        <title>Survey Results</title>
+      </Head>
+
+      <h1>Survey Results</h1>
+      <p className="muted">
+        <Link href="/">Back to the survey</Link>
+      </p>
+
+      {error && (
+        <p role="alert" className="error">
+          We could not load the results.
+        </p>
+      )}
+      {!surveyData && !error && <p>Loading...</p>}
+      {surveyData?.length === 0 && <p>No answers yet.</p>}
+      {surveyData?.map((data, index) => (
+        <dl className="card" key={index}>
+          <dt>Rating</dt>
+          <dd>{data.rating}</dd>
+          <dt>Recommendation</dt>
+          <dd>{String(data.recommendation) === "true" ? "Yes" : "No"}</dd>
+          <dt>Comment</dt>
+          <dd>{data.comment || "None"}</dd>
+        </dl>
       ))}
-    </div>
+    </main>
   );
 }

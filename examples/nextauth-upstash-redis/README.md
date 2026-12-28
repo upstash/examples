@@ -12,7 +12,12 @@ This is an example of how to do [Next.js](https://nextjs.org/) Authentication wi
 
 ## Getting Started
 
-- Download or Clone this repository
+- Clone this repository
+
+```bash
+git clone https://github.com/upstash/examples.git
+cd examples/examples/nextauth-upstash-redis
+```
 
 - Install all dependencies
 
@@ -24,7 +29,7 @@ yarn install
 pnpm install
 ```
 
-- Copy `.env.example` to `.env.local` and check the `.env.example` file to fill in the environment variables
+- Copy `.env.example` to `.env.local` and check the `.env.example` file to fill in the environment variables. In the GitHub OAuth app, set the authorization callback URL to `http://localhost:3000/api/auth/callback/github`
 
 - Run the development server:
 

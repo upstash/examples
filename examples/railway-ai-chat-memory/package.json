@@ -7,21 +7,21 @@
     "start": "next start -H 0.0.0.0"
   },
   "dependencies": {
-    "@ai-sdk/openai": "^4.0.126",
-    "@ai-sdk/react": "^4.0.191",
-    "@upstash/agentkit-ai-sdk": "^0.21.0",
+    "@ai-sdk/openai": "^4.0.145",
+    "@ai-sdk/react": "^4.0.217",
+    "@upstash/agentkit-ai-sdk": "^0.22.0",
     "@upstash/redis": "^1.41.1",
-    "ai": "^7.0.186",
-    "next": "^16.4.6",
+    "ai": "^7.1.21",
+    "next": "^16.5.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@types/node": "^26.6.11",
-    "@types/react": "^19.3.3",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
-    "typescript": "^7.0.2"
+    "typescript": "^7.1.2"
   },
   "engines": {
     "node": ">=20.9.0"

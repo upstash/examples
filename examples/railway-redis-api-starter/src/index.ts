@@ -128,7 +128,7 @@ app.get("/api/session", async (c) => {
 });
 
 app.post("/api/session", async (c) => {
-  const body = await c.req.json().catch(() => null);
+  const body = await c.req.json<{ name?: unknown }>().catch(() => null);
   const name = typeof body?.name === "string" ? body.name.trim() : "";
   if (!name || name.length > 50) return c.json({ error: "name must be 1-50 characters" }, 400);
 

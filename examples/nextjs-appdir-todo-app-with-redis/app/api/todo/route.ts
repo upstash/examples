@@ -16,6 +16,7 @@ export async function POST(req: Request) {
 
     return NextResponse.json({ message: "Created" });
   } catch (error) {
+    console.error(error);
     return new NextResponse("Internal error", { status: 500 });
   }
 }

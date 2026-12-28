@@ -6,16 +6,16 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "eslint ."
   },
   "dependencies": {
-    "@upstash/redis": "^1.22.0",
-    "next": "13.4.13",
-    "react": "18.2.0",
-    "react-dom": "18.2.0"
+    "@upstash/redis": "^1.41.1",
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
   },
   "devDependencies": {
-    "eslint": "8.46.0",
-    "eslint-config-next": "13.4.13"
+    "eslint": "10.17.0",
+    "eslint-config-next": "16.5.3"
   }
 }

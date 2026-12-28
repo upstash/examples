@@ -12,20 +12,20 @@ type DeleteTodoProps = {
 };
 
 export const DeleteTodo: React.FC<DeleteTodoProps> = ({ id }) => {
-  const [isDeleting, setIsDeleting] = useState<boolean>(false);
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const router = useRouter();
 
   const handleDeleteProject = async () => {
-    setIsDeleting(true);
+    setLoading(true);
     try {
       await axios.delete(`/api/todo/${id}`);
-      router.push("/");
+      setOpen(false);
+      router.refresh();
     } catch (error) {
       console.error(error);
     } finally {
-      setIsDeleting(false);
+      setLoading(false);
     }
   };
 
@@ -40,8 +40,9 @@ export const DeleteTodo: React.FC<DeleteTodoProps> = ({ id }) => {
 
       <Button
         disabled={loading}
-        variant="destructive"
+        variant="outline"
         size="sm"
+        aria-label="Delete"
         onClick={() => setOpen(true)}
       >
         <Trash className="w-4 h-4" />

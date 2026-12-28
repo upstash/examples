@@ -1,30 +1,29 @@
-import { Toaster } from "@/components/ui/toaster";
-import { UpstashLogo } from "@/public/upstash-logo";
-import { MainCard } from "./components/MainCard";
+import { Dashboard } from "./components/Dashboard";
+import { getHealthcheck, getSessionToken } from "./libs/healthcheck";
+import { muted } from "./styles";
 
-export default function Home() {
+export default async function Home() {
+  const sessionToken = await getSessionToken();
+  const healthcheck = sessionToken ? await getHealthcheck(sessionToken) : null;
+
   return (
-    <>
-      <Toaster />
-      <div className="flex flex-col items-center justify-between w-full h-screen">
-        <MainCard />
-        <p className="mt-5 text-center">
-          This application is using QStash for serverless task scheduling, and
-          Upstash Redis for storing the state. <br /> You can see the Github
-          repository{" "}
-          <a href="https://github.com" className="font-bold text-blue-500">
-            here
-          </a>{" "}
-          to learn how to utilize Upstash products with Next.js Server Side
-          Rendering.
+    <main className="mx-auto max-w-2xl space-y-6 px-4 py-12">
+      <header>
+        <h1 className="text-2xl font-semibold">Health Check</h1>
+        <p className={`mt-1 ${muted}`}>
+          QStash calls this app on a schedule. Every call pings your URL and stores the latency in Upstash Redis.
         </p>
-        <footer className="flex items-center justify-center w-full gap-3 py-4 bg-black">
-          <span className="font-bold text-white">Powered by</span>
-          <a href="https://www.upstash.com" target="_blank">
-            <UpstashLogo />
-          </a>
-        </footer>
-      </div>
-    </>
+      </header>
+      {/* The schedule id contains the session token, so it stays on the server */}
+      <Dashboard healthcheck={healthcheck && { url: healthcheck.url, schedule: healthcheck.schedule }} />
+      <p className={muted}>
+        <a
+          className="underline"
+          href="https://github.com/upstash/examples/tree/main/examples/healthcheck-qstash"
+        >
+          Source code on GitHub
+        </a>
+      </p>
+    </main>
   );
 }

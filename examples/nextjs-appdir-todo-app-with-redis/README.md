@@ -2,8 +2,8 @@
 title: Next.js Todo App with Redis using app directory
 products: ["redis"]
 languages: ["ts"]
-stack: ["Next.js", "Typescript"]
-use_cases: ["Primary Database"]
+stack: ["Next.js", "TypeScript"]
+use_cases: ["Data Storage"]
 author: "trace2798"
 ---
 
@@ -13,12 +13,13 @@ author: "trace2798"
 
 ### Prerequisites
 
-**Node version 18.x.x**
+**Node.js 20.9 or later**
 
 ### Cloning the repository
 
 ```shell
 git clone https://github.com/upstash/examples.git
+cd examples/examples/nextjs-appdir-todo-app-with-redis
 ```
 
 ### Install packages
@@ -28,6 +29,8 @@ npm i
 ```
 
 ### Setup .env file
+
+Copy `.env.example` to `.env.local` and fill in the values of your Redis database.
 
 ```
 UPSTASH_REDIS_REST_URL=
@@ -56,7 +59,7 @@ Running commands with npm `npm run [command]`
 
 To learn more about Upstash and its services, check out the following resources:
 
-- [Documentation](https://docs.upstash.com)
+- [Documentation](https://upstash.com/docs)
 - [Website](https://upstash.com)
 - [Blog](https://upstash.com/blog)
 - [Console](https://console.upstash.com)

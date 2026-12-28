@@ -2,7 +2,7 @@
 const nextConfig = {
 	reactStrictMode: true,
 	images: {
-		domains: ["avatars.githubusercontent.com"],
+		remotePatterns: [new URL("https://avatars.githubusercontent.com/**")],
 	},
 };
 

@@ -1,132 +1,78 @@
-import { Deployment, Status, allDeployments, deploymentsByAuthor, deploymentsByProject, deploymentsByStatus } from "@/lib/db";
-import {
-  Card,
-  Title,
-  Text,
-  Flex,
-  Table,
-  TableRow,
-  TableCell,
-  TableHead,
-  TableHeaderCell,
-  TableBody,
-  Badge,
-  Button,
-  Color,
-  Grid,
-  Col,
-  Select,
-  SelectItem,
-} from "@tremor/react";
-import { CreateDeployment } from "./create-deployment";
-import { removeDeployment } from "./action";
-import { Document } from "@upstash/query";
-import Link from "next/link";
-import { FilterByAuthor, FilterByProject, FilterByStatus } from "./filters";
-
-const colors: Record<Status, Color> = {
-  queued: "gray",
-  failed: "rose",
-  building: "orange",
-  success: "green"
-};
-
-
+import { Status, allDeployments, deploymentsByAuthor, deploymentsByProject, deploymentsByStatus } from "@/lib/db"
+import { removeDeployment } from "./action"
+import { CreateDeployment } from "./create-deployment"
+import { FilterByStatus, FilterByText } from "./filters"
+import { smallButton } from "./styles"
 
 type Props = {
-  searchParams?: {
-    project?: string;
-    author?: string;
-    status?: Status;
-  }
+  searchParams: Promise<{
+    project?: string
+    author?: string
+    status?: Status
+  }>
+}
+
+async function getDeployments({ project, author, status }: Awaited<Props["searchParams"]>) {
+  if (status) return deploymentsByStatus.match({ status })
+  if (project) return deploymentsByProject.match({ project })
+  if (author) return deploymentsByAuthor.match({ author })
+  return allDeployments.list()
 }
 
 export default async function Page(props: Props) {
-
-  let deployments: Document<Deployment>[] = []
-  if (props.searchParams?.status) {
-    deployments = await deploymentsByStatus.match({ status: props.searchParams.status })
-  } else if (props.searchParams?.project) {
-    deployments = await deploymentsByProject.match({ project: props.searchParams.project })
-  } else if (props.searchParams?.author) {
-    deployments = await deploymentsByAuthor.match({ author: props.searchParams.author })
-  } else {
-    deployments = await allDeployments.list()
-  }
-  console.log({deployments})
-
+  const searchParams = await props.searchParams
+  const deployments = await getDeployments(searchParams)
 
   return (
-    <main className="m-8">
+    <main className="mx-auto max-w-3xl space-y-6 px-4 py-12">
+      <header>
+        <h1 className="text-2xl font-semibold">Deployments</h1>
+        <p className="mt-1 text-sm text-neutral-600 dark:text-neutral-400">
+          Data in Upstash Redis, filtered with the secondary indexes of @upstash/query.
+        </p>
+      </header>
 
+      <CreateDeployment />
 
+      <div className="grid gap-3 sm:grid-cols-3">
+        <FilterByText name="project" defaultValue={searchParams.project} />
+        <FilterByText name="author" defaultValue={searchParams.author} />
+        <FilterByStatus status={searchParams.status} />
+      </div>
 
-      <Grid numItemsLg={6} className="gap-6">
-        <Col numColSpan={2}>
-          <FilterByProject defaultProject={props.searchParams?.project} />
-        </Col>
-        <Col numColSpan={2}>
-          <FilterByAuthor defaultAuthor={props.searchParams?.author} />
-        </Col>
-        <Col numColSpan={2}>
-          <FilterByStatus defaultStatus={props.searchParams?.status} />
-        </Col>
-
-
-        <Col numColSpanLg={4}>
-          <Card className="h-full">
-            <Flex justifyContent="start" className="space-x-2">
-              <Title>Deployments</Title>
-              <Badge color="gray">{deployments.length}</Badge>
-            </Flex>
-            <Text className="mt-2">Overview of all your deployments</Text>
-
-            <Table className="mt-6">
-              <TableHead>
-                <TableRow>
-                  <TableHeaderCell>Deployment ID</TableHeaderCell>
-                  <TableHeaderCell>Project</TableHeaderCell>
-                  <TableHeaderCell>Author</TableHeaderCell>
-                  <TableHeaderCell>Status</TableHeaderCell>
-                  <TableHeaderCell>Git Sha</TableHeaderCell>
-                </TableRow>
-              </TableHead>
-
-              <TableBody>
-                {deployments.map(({ data }) => (
-                  <TableRow key={data.id}>
-                    <TableCell className="truncate">{data.id}</TableCell>
-                    <TableCell>{data.project}</TableCell>
-                    <TableCell>{data.author}</TableCell>
-                    <TableCell>
-                      <Badge color={colors[data.status]} size="xs">
-                        {data.status}
-                      </Badge>
-                    </TableCell>
-                    <TableCell>{data.gitCommit}</TableCell>
-                    <TableCell>
-                      <form action={removeDeployment}>
-                        <input type="hidden" name="deploymentId" value={data.id} />
-                        <Button size="xs" variant="secondary" color="red">
-                          Delete
-                        </Button>
-                      </form>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </Card>
-        </Col>
-
-        <Col numColSpanLg={2}>
-          <Card className="sticky top-0 h-full">
-            <CreateDeployment />
-          </Card>
-
-        </Col>
-      </Grid>
+      <div className="overflow-x-auto rounded-md border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-900">
+        <table className="w-full text-left text-sm">
+          <thead className="text-neutral-600 dark:text-neutral-400">
+            <tr>
+              {["ID", "Project", "Author", "Status", "Commit", ""].map((title) => (
+                <th key={title} className="px-4 py-2 font-medium">{title}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {deployments.map(({ data }) => (
+              <tr key={data.id} className="border-t border-neutral-200 dark:border-neutral-800">
+                <td className="px-4 py-2 font-mono text-xs">{data.id}</td>
+                <td className="px-4 py-2">{data.project}</td>
+                <td className="px-4 py-2">{data.author}</td>
+                <td className="px-4 py-2">{data.status}</td>
+                <td className="px-4 py-2 font-mono text-xs">{data.gitCommit}</td>
+                <td className="px-4 py-2 text-right">
+                  <form action={removeDeployment}>
+                    <input type="hidden" name="deploymentId" value={data.id} />
+                    <button className={smallButton}>Delete</button>
+                  </form>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        {deployments.length === 0 && (
+          <p className="border-t border-neutral-200 px-4 py-6 text-center text-sm text-neutral-600 dark:border-neutral-800 dark:text-neutral-400">
+            No deployments found.
+          </p>
+        )}
+      </div>
     </main>
-
-  );
+  )
 }

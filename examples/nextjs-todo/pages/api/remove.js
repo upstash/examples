@@ -1,16 +1,9 @@
-export default async (req, res) => {
-  if (!req.query.todo) {
-    return res.status(400).send("todo parameter required.");
-  }
-  const todo = encodeURI(req.query.todo);
+import { redis } from "../../lib/redis";
 
-  const token = "REPLACE_YOUR_TOKEN";
-  const url = `https://REPLACE_YOUR_ENDPOINT/lrem/todo/1/${todo}?_token=${token}`;
+export default async function handler(req, res) {
+  if (req.method !== "POST") return res.status(405).send("Method not allowed.");
+  if (!req.query.todo) return res.status(400).send("todo parameter required.");
 
-  return fetch(url)
-    .then((r) => r.json())
-    .then((data) => {
-      const result = JSON.stringify(data.result);
-      return res.status(200).json(result);
-    });
-};
+  const removed = await redis("LREM", "todo", 1, req.query.todo);
+  return res.status(200).json(removed);
+}

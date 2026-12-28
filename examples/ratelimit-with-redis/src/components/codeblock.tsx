@@ -12,7 +12,7 @@ export default function CodeBlock({ children, ...props }: React.ComponentProps<"
   }, []);
 
   return (
-    <pre className="w-full h-auto shrink-0 !m-0 !bg-stone-800 rounded-xl !p-6 !text-sm" {...props}>
+    <pre className="!m-0 rounded-md !bg-neutral-900 !p-5 !text-sm" {...props}>
       <code ref={ref} className="lang-js">
         {children}
       </code>

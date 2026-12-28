@@ -8,12 +8,12 @@
     "start": "next start"
   },
   "dependencies": {
-    "@upstash/redis": "^1.22.0",
-    "next": "13.4.13",
-    "react": "18.2.0",
-    "react-dom": "18.2.0"
+    "@upstash/redis": "^1.41.1",
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
   },
   "devDependencies": {
-    "prettier": "^3.0.1"
+    "prettier": "^3.10.3"
   }
 }

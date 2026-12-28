@@ -1,9 +1,6 @@
-import Image from "next/image";
-import { Inter } from "next/font/google";
 import { headers } from "next/headers";
 import { Redis } from "@upstash/redis";
 import { Ratelimit } from "@upstash/ratelimit";
-import Link from "next/link";
 
 const ratelimit = new Ratelimit({
   redis: Redis.fromEnv(),
@@ -11,60 +8,38 @@ const ratelimit = new Ratelimit({
 });
 
 export default async function Home() {
-  const ip = headers().get("x-forwarded-for");
-  const { success, limit, remaining, reset } = await ratelimit.limit(ip ?? "anonymous");
+  // Vercel overwrites this header. If you host the app elsewhere, a client can send any value, unless your reverse proxy sets it.
+  const ip = (await headers()).get("x-forwarded-for")?.split(",")[0].trim() || "anonymous";
+  const { success, limit, remaining, reset } = await ratelimit.limit(ip);
 
   return (
-    <main className="flex flex-col items-center justify-between min-h-screen p-24">
-      <div className="z-10 items-center justify-between w-full max-w-5xl font-mono text-sm lg:flex">
-        <p className="fixed top-0 left-0 flex justify-center w-full pt-8 pb-6 border-b border-gray-300 bg-gradient-to-b from-zinc-200 backdrop-blur-2xl dark:border-neutral-800 dark:bg-zinc-800/30 dark:from-inherit lg:static lg:w-auto lg:rounded-xl lg:border lg:bg-gray-200 lg:p-4 lg:dark:bg-zinc-800/30">
-          Check out the source at&nbsp;
-          <Link
-            href="https://github.com/upstash/examples/tree/main/examples/ratelimit-with-vercel-marketplace"
-            className="font-mono font-bold"
-          >
-            github.com/upstash/examples
-          </Link>
+    <main className="mx-auto max-w-2xl px-4 py-12">
+      <h1 className="text-2xl font-semibold">@upstash/ratelimit + Upstash Redis</h1>
+      <p className="mt-1 text-sm text-neutral-600 dark:text-neutral-400">
+        Every page view counts: 10 are allowed per minute for each IP address. Check out{" "}
+        <a
+          className="underline"
+          href="https://github.com/upstash/examples/tree/main/examples/ratelimit-with-vercel-marketplace"
+        >
+          the source
+        </a>
+        .
+      </p>
+
+      <div className="mt-6 rounded-md border border-neutral-200 bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900">
+        <p className="font-medium">
+          {success ? "Your request was allowed" : "You have reached the limit, please come back later"}
         </p>
-      </div>
-
-      <div className="relative text-4xl lg:text-7xl font-semibold text-center flex place-items-center before:absolute before:h-[300px] before:w-[480px] before:-translate-x-1/2 before:rounded-full  before:content-[''] after:absolute after:-z-20 after:h-[180px] after:w-[240px] after:translate-x-1/3 ">
-        {success ? (
-          <>
-            @upstash/ratelimit
-            <br />+
-            <br />
-            Upstash Redis
-          </>
-        ) : (
-          <>
-            You have reached the limit,
-            <br />
-            please come back later
-          </>
-        )}
-      </div>
-
-      <div className="grid mb-32 text-center lg:mb-0 lg:grid-cols-4 lg:text-left">
-        <div className="px-5 py-4 transition-colors border border-transparent rounded-lg group hover:border-gray-300 hover:bg-gray-100 hover:dark:border-neutral-700 hover:dark:bg-neutral-800/30">
-          <h2 className={"mb-3 text-2xl font-semibold"}>Success</h2>
-          <p className={"m-0 max-w-[30ch] text-sm opacity-50"}>{success.toString()}</p>
-        </div>
-
-        <div className="px-5 py-4 transition-colors border border-transparent rounded-lg group hover:border-gray-300 hover:bg-gray-100 hover:dark:border-neutral-700 hover:dark:bg-neutral-800 hover:dark:bg-opacity-30">
-          <h2 className={"mb-3 text-2xl font-semibold"}>Limit </h2>
-          <p className={"m-0 max-w-[30ch] text-sm opacity-50"}>{limit}</p>
-        </div>
-
-        <div className="px-5 py-4 transition-colors border border-transparent rounded-lg group hover:border-gray-300 hover:bg-gray-100 hover:dark:border-neutral-700 hover:dark:bg-neutral-800/30">
-          <h2 className={"mb-3 text-2xl font-semibold"}>Remaining</h2>
-          <p className={"m-0 max-w-[30ch] text-sm opacity-50"}>{remaining}</p>
-        </div>
-
-        <div className="px-5 py-4 transition-colors border border-transparent rounded-lg group hover:border-gray-300 hover:bg-gray-100 hover:dark:border-neutral-700 hover:dark:bg-neutral-800/30">
-          <h2 className={"mb-3 text-2xl font-semibold"}>Reset</h2>
-          <p className={"m-0 max-w-[30ch] text-sm opacity-50"}>{new Date(reset).toUTCString()}</p>
-        </div>
+        <dl className="mt-4 grid grid-cols-[8rem_1fr] gap-y-2 text-sm [&_dt]:text-neutral-600 dark:[&_dt]:text-neutral-400">
+          <dt>Success</dt>
+          <dd>{success.toString()}</dd>
+          <dt>Limit</dt>
+          <dd>{limit}</dd>
+          <dt>Remaining</dt>
+          <dd>{remaining}</dd>
+          <dt>Reset</dt>
+          <dd>{new Date(reset).toUTCString()}</dd>
+        </dl>
       </div>
     </main>
   );
