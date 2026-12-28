@@ -1,54 +1,35 @@
 "use client"
 
-import { Status } from "@/lib/db"
-import { Select, SelectItem, TextInput } from "@tremor/react"
 import { useRouter } from "next/navigation"
-import React from "react"
+import { input } from "./styles"
 
-export const FilterByStatus: React.FC<{ defaultStatus?: Status }> = ({ defaultStatus }) => {
-
+function useFilter(name: "project" | "author" | "status") {
     const router = useRouter()
+    return (value: string) => router.push(value ? `/?${new URLSearchParams({ [name]: value })}` : "/")
+}
+
+export function FilterByStatus({ status }: { status?: string }) {
+    const filter = useFilter("status")
     return (
-        <Select
-            defaultValue={defaultStatus}
-            placeholder="Filter by Status"
-            onValueChange={(status) => { status === "none" ? router.push("/") : router.push(`/?status=${status}`) }}
-            className="w-full"
-        >
-            <SelectItem value="none">None</SelectItem>
-            <SelectItem value="queued">Queued</SelectItem>
-            <SelectItem value="building">Building</SelectItem>
-            <SelectItem value="success">Success</SelectItem>
-            <SelectItem value="failed">Failed</SelectItem>
-        </Select>
+        <select aria-label="Filter by status" value={status ?? ""} onChange={(e) => filter(e.target.value)} className={input}>
+            <option value="">Any status</option>
+            <option value="queued">Queued</option>
+            <option value="building">Building</option>
+            <option value="success">Success</option>
+            <option value="failed">Failed</option>
+        </select>
     )
 }
 
-
-export const FilterByAuthor: React.FC<{ defaultAuthor?: string }> = ({ defaultAuthor }) => {
-
-    const router = useRouter()
+export function FilterByText({ name, defaultValue }: { name: "project" | "author"; defaultValue?: string }) {
+    const filter = useFilter(name)
     return (
-        <TextInput
-            defaultValue={defaultAuthor}
-            onChange={(value) => { router.push(`/?author=${value.currentTarget.value}`) }}
-            className="w-full"
-            placeholder="Filter by Author"
+        <input
+            aria-label={`Filter by ${name}`}
+            placeholder={`Filter by ${name}`}
+            defaultValue={defaultValue}
+            onChange={(e) => filter(e.target.value)}
+            className={input}
         />
-
-    )
-}
-
-export const FilterByProject: React.FC<{ defaultProject?: string }> = ({ defaultProject }) => {
-
-    const router = useRouter()
-    return (
-        <TextInput
-            defaultValue={defaultProject}
-            onChange={(value) => { router.push(`/?project=${value.currentTarget.value}`) }}
-            className="w-full"
-            placeholder="Filter by Project"
-        />
-
     )
 }

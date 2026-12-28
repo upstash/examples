@@ -1,30 +1,19 @@
 "use client"
-import React, { useState } from "react"
-import { Button, TextInput, } from "@tremor/react";
+import { useFormStatus } from "react-dom"
 import { createDeployment } from "./action"
+import { button, input } from "./styles"
 
+function SubmitButton() {
+    const { pending } = useFormStatus()
+    return <button type="submit" disabled={pending} className={button}>{pending ? "Creating..." : "Create"}</button>
+}
 
-export const CreateDeployment: React.FC = () => {
-    const [isLoading, setLoading] = useState(false)
-
-
+export function CreateDeployment() {
     return (
-        <form action={async (data)=>{
-            setLoading(true)
-            await createDeployment(data)
-            setLoading(false)
-        }}
-        className="flex flex-col space-y-4"
-        >
-
-            <TextInput id="author" name="author" placeholder="Author" />
-            <TextInput id="project" name="project" placeholder="Project"/>
-
-
-            <Button type="submit" loading={isLoading} disabled={isLoading}>Create</Button>
-
+        <form action={createDeployment} className="flex flex-col gap-3 sm:flex-row">
+            <input name="project" aria-label="Project" placeholder="Project" required className={input} />
+            <input name="author" aria-label="Author" placeholder="Author" required className={input} />
+            <SubmitButton />
         </form>
     )
-
-
 }

@@ -18,30 +18,29 @@ author: "chronark"
   </p>
 </div>
 
-This is a [Next.js](https://nextjs.org/) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+The page creates deployments and filters them by project, author or status. The collection and its indexes are defined in `lib/db.ts`.
 
 ## Getting Started
 
-1. Create an Upstash database and get the connection url and token.
-2. Add them to your `.env` file
-```env .env
+1. Create a Redis database in the [Upstash Console](https://console.upstash.com) and get the REST URL and token.
+2. Add them to your `.env.local` file
+```env
 UPSTASH_REDIS_REST_URL=
 UPSTASH_REDIS_REST_TOKEN=
 ```
 
-3. Run the development server:
+3. Install the packages and run the development server:
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
 ```
 
 ### Learn More
 
 To learn more about Upstash and its services, check out the following resources:
 
-- [Documentation](https://docs.upstash.com)
+- [Documentation](https://upstash.com/docs)
 - [Website](https://upstash.com)
 - [Blog](https://upstash.com/blog)
 - [Console](https://console.upstash.com)
