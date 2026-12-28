@@ -1,11 +1,11 @@
 ---
 title: Sveltekit Todo App
-products: ['redis']
-stack: ['Sveltekit']
-platforms: ['Vercel']
+products: ["redis"]
+stack: ["SvelteKit"]
+platforms: ["Vercel"]
 languages: ['ts']
-use_cases: ['State Store', 'Session Management']
-author: 'geoffrich'
+use_cases: ["State Store", "Session Management"]
+author: "geoffrich"
 ---
 
 <br />

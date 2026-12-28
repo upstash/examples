@@ -1,11 +1,11 @@
 ---
 title: Caching for SvelteKit App with Redis
-products: ['redis']
-stack: ['SvelteKit']
-use_cases: ['Caching']
-languages: ['js']
-platforms: ['Vercel']
-author: 'CahidArda'
+products: ["redis"]
+stack: ["SvelteKit"]
+use_cases: ["Caching"]
+languages: ["js"]
+platforms: ["Vercel"]
+author: "CahidArda"
 ---
 
 <br />

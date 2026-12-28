@@ -1,11 +1,11 @@
 ---
 title: Guest book with Sveltekit Edge
-products: ['redis']
-stack: ['Sveltekit']
-platforms: ['Vercel']
+products: ["redis"]
+stack: ["SvelteKit"]
+platforms: ["Vercel"]
 languages: ['ts']
-use_cases: ['State Store']
-author: 'geoffrich'
+use_cases: ["State Store"]
+author: "geoffrich"
 ---
 
 <br />
