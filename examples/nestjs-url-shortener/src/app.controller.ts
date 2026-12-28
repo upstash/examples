@@ -25,6 +25,10 @@ export class AppController {
     if (!linkToShorten || !userId) {
       throw new BadRequestException('linkToShorten and userId are required');
     }
+    // Only web links: a client that opens the URL must not run a javascript: or data: one
+    if (!/^https?:\/\//i.test(linkToShorten) || !URL.canParse(linkToShorten)) {
+      throw new BadRequestException('linkToShorten must be an http(s) URL');
+    }
     return this.appService.setShortUrlToCache(linkToShorten, userId);
   }
 
