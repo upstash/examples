@@ -1,4 +1,3 @@
-import React from "react";
 import {
   Html,
   Body,
@@ -8,9 +7,9 @@ import {
   Container,
   Preview,
   Section,
+  Tailwind,
   Text,
-} from "@react-email/components";
-import { Tailwind } from "@react-email/tailwind";
+} from "react-email";
 
 type FeedbackFormEmailProps = {
   message: string;
@@ -36,10 +35,10 @@ export default function FeedbackFormEmail({
               <Heading className="px-5 py-3">
                 You received the following message from {name}
               </Heading>
-              <Text className="px-5 capitalize">Sender's name: {name}</Text>
+              <Text className="px-5 capitalize">Sender&apos;s name: {name}</Text>
               <Hr />
-              <Text className="px-5">Sender's number: {number}</Text>
-              <Text className="px-5">Sender's email is: {email}</Text>
+              <Text className="px-5">Sender&apos;s number: {number}</Text>
+              <Text className="px-5">Sender&apos;s email is: {email}</Text>
               <Hr />
               <Text className="px-5">Message: {message}</Text>
               <Hr />

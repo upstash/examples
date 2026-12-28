@@ -1,4 +1,4 @@
-import { Body, Head, Html, Link, Preview } from "@react-email/components";
+import { Body, Head, Html, Preview } from "react-email";
 
 type ResponseBackEmailProps = {
   name: string;
@@ -7,20 +7,19 @@ type ResponseBackEmailProps = {
 export default function ResponseBackEmail({ name }: ResponseBackEmailProps) {
   return (
     <Html>
-      <Head>
-        <Preview>Thank you for the Feedback</Preview>
-        <Body>
-          Hey {name}!
-          <br />
-          <br />
-          Thank you for you feedback.
-          <br />
-          <br />
-          <br />
-          Upstash Team
-          <br />
-        </Body>
-      </Head>
+      <Head />
+      <Preview>Thank you for the feedback</Preview>
+      <Body>
+        Hey {name}!
+        <br />
+        <br />
+        Thank you for your feedback.
+        <br />
+        <br />
+        <br />
+        Upstash Team
+        <br />
+      </Body>
     </Html>
   );
 }
