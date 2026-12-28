@@ -1,3 +1,7 @@
 module.exports = {
-  printWidth: 110,
+  bracketSpacing: false,
+  jsxBracketSameLine: true,
+  singleQuote: true,
+  trailingComma: "all",
+  arrowParens: "avoid",
 };

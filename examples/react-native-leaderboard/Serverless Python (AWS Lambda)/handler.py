@@ -1,33 +1,35 @@
 import json
-import os
-
 import redis
 
-if not os.environ.get("REDIS_URL"):
-    raise RuntimeError("Set REDIS_URL to the TCP connection string of your database. It starts with rediss://")
-
-# Created once, and reused while the function is warm
-r = redis.Redis.from_url(os.environ["REDIS_URL"], decode_responses=True)
-
-LEADERBOARD = "Leaderboard"
-
-
-def respond(status_code, body):
-    return {"statusCode": status_code, "body": json.dumps(body)}
-
+r = redis.Redis(
+  host= 'us1-sharing-dassie-35422.upstash.io',
+  port= '35422',
+  password= 'f2faf953955f44319b5b131e2108531a',
+  charset="utf-8",
+  decode_responses=True)
 
 def addScore(event, context):
-    try:
-        info = json.loads(event["body"])
-        score = int(info["score"])
-        player_name = info["firstname"] + "_" + info["lastname"]
-    except (KeyError, TypeError, ValueError):
-        return respond(400, {"message": "Send firstname, lastname and a numeric score."})
+    info = json.loads(event["body"])
+    leaderboard = "Leaderboard"
+    score = info["score"]
+    player_name = info["firstname"] + "_" + info["lastname"]
+    r.zadd(leaderboard, {player_name: score})
+    body = {
+        "message": "Score added successfully!",
+    }
 
-    r.zadd(LEADERBOARD, {player_name: score})
-    return respond(200, {"message": "Score added successfully!"})
+    response = {"statusCode": 200, "body": json.dumps(body)}
 
-
+    return response
+    
 def getLeaderboard(event, context):
-    score_list = r.zrange(LEADERBOARD, 0, -1, withscores=True, desc=True)
-    return respond(200, {"message": "Leaderboard returned successfully!", "leaderboard": score_list})
+    leaderboard = "Leaderboard"
+    score_list = r.zrange(leaderboard, 0, -1, withscores=True, desc=True)
+    body = {
+        "message": "Leaderboard returned successfully!",
+        "leaderboard": score_list
+    }
+
+    response = {"statusCode": 200, "body": json.dumps(body)}
+
+    return response
