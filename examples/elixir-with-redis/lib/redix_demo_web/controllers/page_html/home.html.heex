@@ -1,33 +1,47 @@
-<.flash_group flash={@flash} />
-<div class="container mx-auto px-4">
-  <h1 class="text-3xl font-bold mb-4">Redix Demo</h1>
+<main class="mx-auto max-w-[640px] px-4 py-12 sm:py-16">
+  <h1 class="text-2xl font-semibold">Redix Demo</h1>
+  <p class="mt-2 text-neutral-600 dark:text-neutral-400">
+    Look up the weather of a location. Results are cached in Upstash Redis for 8 hours.
+  </p>
 
-  <form action="/" method="get" class="w-full flex items-center mb-4">
-    <input type="text" name="text" placeholder="Location" class="flex-1 px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:border-blue-500">
-    <button type="submit" class="ml-4 px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600">Submit</button>
+  <form action={~p"/"} method="get" class="mt-8">
+    <label for="location" class="block text-sm font-medium">Location</label>
+    <div class="mt-2 flex gap-2">
+      <input
+        type="text"
+        id="location"
+        name="text"
+        value={@query}
+        placeholder="Istanbul"
+        required
+        class="h-10 min-w-0 flex-1 rounded-md border border-neutral-400 bg-white px-3 placeholder:text-neutral-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand dark:border-neutral-600 dark:bg-neutral-900"
+      />
+      <button
+        type="submit"
+        class="h-10 cursor-pointer rounded-md bg-brand px-4 font-medium text-neutral-950 hover:bg-brand/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+      >
+        Submit
+      </button>
+    </div>
   </form>
 
-  <%= if @text do %>
-    <%= @text %>
-  <% end %>
+  <p :if={@text} class="mt-6 text-neutral-600 dark:text-neutral-400">{@text}</p>
 
-  <%= if @weather do %>
-    <div class=" text-lg bg-gray-100 rounded-lg p-4">
+  <p
+    :if={@error}
+    role="alert"
+    class="mt-6 rounded-md border border-red-300 bg-red-50 p-4 text-red-800 dark:border-red-900 dark:bg-red-950 dark:text-red-200"
+  >
+    {@error}
+  </p>
 
-      <%= if @location do %>
-        <strong>
-          Location:
-        </strong>
-        <%= @location %>
-      <% end %>
-
-      <p>
-        <strong>
-          Weather:
-        </strong>
-        <%= @weather %> °C
-      </p>
-
-    </div>
-  <% end %>
-</div>
+  <dl
+    :if={@weather}
+    class="mt-6 grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 rounded-md border border-neutral-200 bg-white p-4 dark:border-neutral-800 dark:bg-neutral-900"
+  >
+    <dt class="text-neutral-600 dark:text-neutral-400">Location</dt>
+    <dd class="font-medium">{@location}</dd>
+    <dt class="text-neutral-600 dark:text-neutral-400">Weather</dt>
+    <dd class="font-medium">{@weather} °C</dd>
+  </dl>
+</main>
