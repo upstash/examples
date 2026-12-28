@@ -67,7 +67,7 @@ author: "your_github_username"
 ---
 ```
 
-`platforms`, `blog_url` and `preview_url` are optional, the other fields are required. The allowed values are listed in [`api/lib/examples.ts`](https://github.com/upstash/examples/blob/main/api/lib/examples.ts). If your example uses a stack, use case or platform that is missing there, add it in the same pull request. For an example that uses Upstash Workflow, set `products` to `["qstash"]`.
+`platforms`, `blog_url`, `preview_url` and `deploy_to_vercel_url` are optional, the other fields are required. The allowed values are listed in [`api/lib/examples.ts`](https://github.com/upstash/examples/blob/main/api/lib/examples.ts). If your example uses a stack, use case or platform that is missing there, add it in the same pull request. For an example that uses Upstash Workflow, set `products` to `["qstash"]`.
 
 To check the metadata, run `pnpm install && pnpm build` in the [`api`](https://github.com/upstash/examples/tree/main/api) directory. It fails and names the file if something is missing or invalid.
 
