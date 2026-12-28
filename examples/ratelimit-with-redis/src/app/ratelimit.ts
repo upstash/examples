@@ -10,6 +10,7 @@ const ratelimit = new Ratelimit({
 });
 
 export const checkRatelimit = async () => {
+  // Vercel overwrites this header. If you host the app elsewhere, a client can send any value, unless your reverse proxy sets it.
   const forwardedFor = (await headers()).get("x-forwarded-for");
   const ip = forwardedFor?.split(",")[0].trim() || "anonymous";
   const result = await ratelimit.limit(ip);

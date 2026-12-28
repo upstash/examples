@@ -22,6 +22,7 @@ export async function POST(req: NextRequest) {
     if (!number) {
       return new NextResponse("Number is required", { status: 400 });
     }
+    // Vercel overwrites this header. If you host the app elsewhere, a client can send any value, unless your reverse proxy sets it.
     const id = req.headers.get("x-forwarded-for")?.split(",")[0].trim() || "anonymous";
     const { success } = await rateLimit(id);
     if (!success) {

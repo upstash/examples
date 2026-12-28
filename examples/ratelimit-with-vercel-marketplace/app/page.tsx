@@ -8,8 +8,9 @@ const ratelimit = new Ratelimit({
 });
 
 export default async function Home() {
-  const ip = (await headers()).get("x-forwarded-for")?.split(",")[0].trim();
-  const { success, limit, remaining, reset } = await ratelimit.limit(ip ?? "anonymous");
+  // Vercel overwrites this header. If you host the app elsewhere, a client can send any value, unless your reverse proxy sets it.
+  const ip = (await headers()).get("x-forwarded-for")?.split(",")[0].trim() || "anonymous";
+  const { success, limit, remaining, reset } = await ratelimit.limit(ip);
 
   return (
     <main className="mx-auto max-w-2xl px-4 py-12">
