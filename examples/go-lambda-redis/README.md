@@ -10,7 +10,6 @@ author: "CahidArda"
 
 # Redis in a Go AWS Lambda Function
 
-
 A Go Lambda function on the `provided.al2023` runtime that counts page views in Upstash Redis and returns the most viewed pages. It uses [go-redis](https://github.com/redis/go-redis) over TLS and a [function URL](https://docs.aws.amazon.com/lambda/latest/dg/urls-configuration.html), so there is no API Gateway to set up.
 
 - `POST /views/{page}` counts a view with `ZINCRBY`.

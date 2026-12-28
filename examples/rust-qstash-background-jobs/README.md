@@ -9,7 +9,6 @@ author: "CahidArda"
 
 # Background Jobs in Rust with QStash and Axum
 
-
 An [Axum](https://github.com/tokio-rs/axum) service that hands slow work to [QStash](https://upstash.com/docs/qstash/overall/getstarted). There is no QStash SDK for Rust, and you don't need one: publishing is one HTTP request, and the signature on incoming requests is a JWT.
 
 - `POST /jobs` publishes a job through the [REST API](https://upstash.com/docs/qstash/api) and returns right away.

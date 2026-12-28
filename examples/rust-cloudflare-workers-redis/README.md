@@ -10,7 +10,6 @@ author: "CahidArda"
 
 # Cached API on Cloudflare Workers in Rust with Redis
 
-
 A Cloudflare Worker written in Rust with [workers-rs](https://github.com/cloudflare/workers-rs) that puts a cache and a rate limit in front of the GitHub API.
 
 - `GET /repos/{owner}/{name}` returns a repository from Redis if it was requested in the last five minutes, and from GitHub otherwise.

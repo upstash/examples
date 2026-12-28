@@ -10,7 +10,6 @@ author: "CahidArda"
 
 # Visitors by Country with Vite, Cloudflare Workers and Redis
 
-
 A React app and a Worker API in one project with the [Cloudflare Vite plugin](https://developers.cloudflare.com/workers/vite-plugin/). The Worker reads the visitor's country from the request, counts it in a Redis sorted set and returns the top ten countries.
 
 The browser only calls `/api`. The Redis token stays on the server: don't give the variables a `VITE_` prefix, because Vite writes `VITE_` variables into the browser bundle.
@@ -48,11 +47,14 @@ You need Node.js 22.18 or newer.
 
 ## Deploy it
 
+Put the credentials of your production database in `.prod.vars`, which has the same format as `.dev.vars` and is also in `.gitignore`. Then deploy the Worker together with its secrets:
+
 ```sh
-npm run deploy
+cp .dev.vars.example .prod.vars
+npm run deploy -- --secrets-file .prod.vars
 ```
 
-Then add `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` as secrets to the Worker in the Cloudflare dashboard, under **Settings > Variables and Secrets**.
+The config declares both secrets as required, so the first deploy needs the file. Later deploys keep the secrets, and `npm run deploy` is enough.
 
 ## Learn more
 

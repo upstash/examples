@@ -9,7 +9,6 @@ author: "CahidArda"
 
 # Caching and Rate Limiting in Go with net/http and Redis
 
-
 A Go API on the standard library's `net/http` that uses Upstash Redis through [go-redis](https://github.com/redis/go-redis) for two things:
 
 - [`cache.go`](./cache.go): a cache-aside helper for slow lookups, with a TTL. It is generic, so it caches any type that `encoding/json` can handle.

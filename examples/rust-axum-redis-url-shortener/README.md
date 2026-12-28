@@ -9,7 +9,6 @@ author: "CahidArda"
 
 # URL Shortener in Rust with Axum and Redis
 
-
 A URL shortener built with [Axum](https://github.com/tokio-rs/axum) and [redis-rs](https://github.com/redis-rs/redis-rs). Each link is a Redis hash with the target URL and a click counter, and expires on its own.
 
 - `POST /links` creates a short link with `HSETNX`, so a code that is already taken is never overwritten.

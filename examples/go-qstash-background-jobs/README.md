@@ -9,7 +9,6 @@ author: "CahidArda"
 
 # Background Jobs and Cron in Go with QStash
 
-
 A Go service that hands slow work to [QStash](https://upstash.com/docs/qstash/overall/getstarted) with the [qstash-go](https://github.com/upstash/qstash-go) SDK. QStash calls the service back over HTTP to run the job, and retries when it fails.
 
 - `POST /jobs` publishes a job and returns right away.

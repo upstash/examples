@@ -9,7 +9,6 @@ author: "CahidArda"
 
 # Background Job Progress with Vite and Upstash Workflow
 
-
 A Vite and React app that starts a long job and shows its progress. The job is an [Upstash Workflow](https://upstash.com/docs/workflow/getstarted) on a small [Hono](https://hono.dev) server: QStash calls the server once per step, so no request stays open for the whole job, and a failed step is retried on its own.
 
 | Route | What it does |

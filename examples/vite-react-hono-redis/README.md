@@ -9,7 +9,6 @@ author: "CahidArda"
 
 # Live Poll with Vite, React, Hono and Redis
 
-
 A poll built with Vite and React. A small [Hono](https://hono.dev) server counts the votes in Upstash Redis and allows 5 votes per minute per IP address with [`@upstash/ratelimit`](https://upstash.com/docs/redis/sdks/ratelimit-ts/overview).
 
 The browser only calls `/api`. The Redis token stays on the server: don't give the variables a `VITE_` prefix, because Vite writes `VITE_` variables into the browser bundle.
