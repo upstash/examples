@@ -9,7 +9,7 @@ export default function Home() {
       </Head>
 
       <h1>Waiting Room Demo</h1>
-      <p className="muted">You are in. Your place is kept for 30 seconds after your last visit.</p>
+      <p className="muted">You are in. Your place is free again when you do not visit for 30 seconds.</p>
 
       <div className="card">
         Visit this site from a different browser. You see the waiting room when the capacity is full. Check{" "}

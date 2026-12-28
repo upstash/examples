@@ -19,11 +19,11 @@ author: "chronark"
   </p>
 </div>
 
-A waiting room for a Next.js site, built with [Proxy](https://nextjs.org/docs/app/api-reference/file-conventions/proxy) (formerly Middleware) and Upstash Redis. Every active visitor has a key in Redis that expires after 30 seconds. When there are 10 active visitors, new visitors see a waiting page that refreshes itself every 30 seconds.
+A waiting room for a Next.js site, built with [Proxy](https://nextjs.org/docs/app/api-reference/file-conventions/proxy) (formerly Middleware) and Upstash Redis. Every active visitor has a key in Redis that expires after 30 seconds. A visit renews it when the last renewal is more than 15 seconds ago. When there are 10 active visitors, new visitors see a waiting page that refreshes itself every 30 seconds.
 
 The logic is in `proxy.ts`. Change `TOTAL_ACTIVE_USERS` and `SESSION_DURATION_SECONDS` there to change the limits.
 
-The number of active visitors is the number of keys in the database (`DBSIZE`), so use a database that holds nothing else.
+The number of active visitors is the number of keys in the database (`DBSIZE`), so use a database that holds nothing else. The count and the new key are two separate commands, so a few visitors who arrive at the same moment can exceed the limit.
 
 ## Getting Started
 
