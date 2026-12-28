@@ -1,21 +1,24 @@
 <script lang="ts">
+	import { resolve } from '$app/paths';
 	import { enhance } from '$app/forms';
-	import { Button, Input, Label, PasswordInput } from '$lib/components/common';
-	import { SplitPage } from '$lib/components/split-page';
-	import { SIGNUP_PATH } from '$lib/utils/constants';
-	import type { ActionData, PageData } from './$types';
+	import { Button, Input, Label, Logo, PasswordInput } from '#lib/components/common/index.ts';
+	import {
+		SplitPage,
+		SplitPageImage,
+		SplitPageLeft,
+		SplitPageRight
+	} from '#lib/components/split-page/index.ts';
+	import { SIGNUP_PATH } from '#lib/utils/constants.ts';
+	import type { PageProps } from './$types';
 
-	export let form: ActionData;
-	export let data: PageData;
+	let { data, form }: PageProps = $props();
 
-	let loading = false;
-	let email = data.defaultAuthFormValues.email;
-	let password = data.defaultAuthFormValues.password;
+	let loading = $state(false);
 </script>
 
-<SplitPage let:Left let:Right let:Logo let:Image class="bg-black">
-	<Left>
-		<a href="/">
+<SplitPage class="bg-black">
+	<SplitPageLeft>
+		<a href={resolve('/')}>
 			<Logo class="w-32 mx-auto" />
 		</a>
 
@@ -26,7 +29,7 @@
 				<p class="text-sm text-gray-500">
 					Don't have an account?
 
-					<a href={SIGNUP_PATH} class="underline underline-offset-4 hover:text-primary">
+					<a href={resolve(SIGNUP_PATH)} class="underline underline-offset-4 hover:text-white">
 						Sign up
 					</a>
 				</p>
@@ -34,15 +37,14 @@
 
 			<form
 				method="POST"
-				use:enhance={() => {
+				{@attach enhance(() => {
 					loading = true;
 
 					return async ({ update }) => {
+						await update();
 						loading = false;
-
-						update();
 					};
-				}}
+				})}
 			>
 				{#if form && form.error}
 					<div class="text-center p-2 bg-red-200 text-red-900 rounded-sm mb-4 text-sm">
@@ -54,20 +56,27 @@
 					<div class="grid gap-1">
 						<Label for="email">Email</Label>
 						<Input
-							bind:value={email}
+							id="email"
+							value={data.defaultAuthFormValues.email}
 							name="email"
 							placeholder="Email"
 							type="email"
-							autoCapitalize="none"
-							autoComplete="email"
-							autoCorrect="off"
+							autocapitalize="none"
+							autocomplete="email"
+							autocorrect="off"
 							required={true}
 						/>
 					</div>
 
 					<div class="grid gap-1">
 						<Label for="password">Password</Label>
-						<PasswordInput name="password" placeholder="Password" bind:value={password} />
+						<PasswordInput
+							id="password"
+							name="password"
+							placeholder="Password"
+							autocomplete="current-password"
+							value={data.defaultAuthFormValues.password}
+						/>
 					</div>
 
 					<div class="col-span-full mt-6">
@@ -82,10 +91,10 @@
 				</div>
 			</form>
 		</div>
-	</Left>
+	</SplitPageLeft>
 
-	<Right>
-		<Image class="bg-cover bg-bottom" />
+	<SplitPageRight>
+		<SplitPageImage class="bg-cover bg-bottom" />
 
 		<div class="relative z-20 mt-auto">
 			<blockquote class="space-y-2">
@@ -99,5 +108,5 @@
 				</footer>
 			</blockquote>
 		</div>
-	</Right>
+	</SplitPageRight>
 </SplitPage>

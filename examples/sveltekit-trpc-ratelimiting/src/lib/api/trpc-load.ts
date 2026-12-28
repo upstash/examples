@@ -1,50 +1,31 @@
-import { createContext } from '$lib/api/createContext';
-import { appRouter } from '$lib/api/root';
+import { createContext } from '#lib/api/createContext.ts';
+import { appRouter } from '#lib/api/root.ts';
+import { createCallerFactory } from '#lib/api/trpc.ts';
 import { type RequestEvent, error } from '@sveltejs/kit';
 import { TRPCError } from '@trpc/server';
 import { getHTTPStatusCodeFromError } from '@trpc/server/http';
-import type { TRPC_ERROR_CODE_KEY } from '@trpc/server/rpc';
 
-const HTTP_MSG_MAP = {
-	NOT_FOUND: 'Not found',
-	UNAUTHORIZED: 'Unauthorized',
-	FORBIDDEN: 'Forbidden',
-	METHOD_NOT_SUPPORTED: 'Method not supported',
-	TIMEOUT: 'Timeout',
-	CONFLICT: 'Conflict',
-	PRECONDITION_FAILED: 'Precondition failed',
-	PAYLOAD_TOO_LARGE: 'Payload too large',
-	UNPROCESSABLE_CONTENT: 'Unprocessable content',
-	TOO_MANY_REQUESTS: 'Too many requests',
-	CLIENT_CLOSED_REQUEST: 'Client closed request',
-	INTERNAL_SERVER_ERROR: 'Internal server error',
-	BAD_REQUEST: 'Bad request',
-	PARSE_ERROR: 'Parse error'
-} satisfies Record<TRPC_ERROR_CODE_KEY, string>;
+const createCaller = createCallerFactory(appRouter);
 
-export async function trpcLoad<
-	Event extends RequestEvent<Partial<Record<string, string>>, string | null>,
-	// eslint-disable-next-line @typescript-eslint/no-explicit-any
-	Method extends (caller: ReturnType<typeof appRouter.createCaller>) => Promise<any>
->(event: Event, method: Method): Promise<ReturnType<Method>> {
+/**
+ * Calls tRPC procedures from a SvelteKit load() function, and turns tRPC errors into SvelteKit errors.
+ */
+export async function trpcLoad<T>(
+	event: RequestEvent,
+	method: (caller: ReturnType<typeof createCaller>) => Promise<T>
+): Promise<T> {
 	try {
-		const caller = appRouter.createCaller(await createContext(event));
-		return await method(caller);
+		return await method(createCaller(await createContext(event)));
 	} catch (e) {
 		if (e instanceof TRPCError) {
-			const httpCode = getHTTPStatusCodeFromError(e);
-			const code = HTTP_MSG_MAP[e.code];
-
 			if (e.code !== 'NOT_FOUND') {
-				console.log('TRPCError', e);
+				console.error('TRPCError', e);
 			}
 
-
-			throw error(httpCode, `${code}: Unknown error`);
+			error(getHTTPStatusCodeFromError(e), e.code);
 		}
 
-		console.log('TRPCError', e);
-
-		throw error(500, 'Unknown error');
+		console.error('Unknown error', e);
+		error(500, 'Unknown error');
 	}
 }

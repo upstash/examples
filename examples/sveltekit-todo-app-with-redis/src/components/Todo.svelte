@@ -1,7 +1,7 @@
 <script lang="ts">
-	import type { Todo } from '$lib/types';
+	import type { Todo } from '#lib/types.ts';
 
-	export let todo: Todo;
+	let { todo }: { todo: Todo } = $props();
 </script>
 
 <div class="todo">

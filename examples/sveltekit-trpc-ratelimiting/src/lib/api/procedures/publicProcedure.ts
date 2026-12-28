@@ -1,5 +1,5 @@
-import perfMiddleware from '../middlewares/perfMiddleware';
-import { tRPCContext } from '../trpc';
+import perfMiddleware from '../middlewares/perfMiddleware.ts';
+import { tRPCContext } from '../trpc.ts';
 
 const publicProcedure = tRPCContext.procedure.use(perfMiddleware);
 

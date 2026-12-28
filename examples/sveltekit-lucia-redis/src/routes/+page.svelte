@@ -1,10 +1,11 @@
 <script lang="ts">
-	import { Button, Logo } from '$lib/components/common';
-	import { buttonVariants } from '$lib/components/common/Button.svelte';
-	import { APP_PATH, SIGNIN_PATH, SIGNUP_PATH } from '$lib/utils/constants';
-	import type { PageData } from './$types';
+	import { resolve } from '$app/paths';
+	import { Logo } from '#lib/components/common/index.ts';
+	import { buttonVariants } from '#lib/components/common/Button.svelte';
+	import { APP_PATH, SIGNIN_PATH, SIGNUP_PATH } from '#lib/utils/constants.ts';
+	import type { PageProps } from './$types';
 
-	export let data: PageData;
+	let { data }: PageProps = $props();
 </script>
 
 <div class="relative isolate h-full flex items-center overflow-hidden bg-black">
@@ -43,20 +44,21 @@
 		aria-hidden="true"
 	>
 		<div
-			class="aspect-[1108/632] w-[69.25rem] bg-gradient-to-r from-upstash-400 to-upstash-500 opacity-20"
+			class="aspect-[1108/632] w-[69.25rem] bg-linear-to-r from-upstash-400 to-upstash-500 opacity-20"
 			style="clip-path: polygon(73.6% 51.7%, 91.7% 11.8%, 100% 46.4%, 97.4% 82.2%, 92.5% 84.9%, 75.7% 64%, 55.3% 47.5%, 46.5% 49.4%, 45% 62.9%, 50.3% 87.2%, 21.3% 64.1%, 0.1% 100%, 5.4% 51.1%, 21.4% 63.9%, 58.9% 0.2%, 73.6% 51.7%)"
-		/>
+		></div>
 	</div>
 	<div class="mx-auto max-w-7xl px-6 pb-24 pt-10 sm:pb-32 lg:flex lg:px-8 lg:py-40">
-		<div class="mx-auto max-w-2xl flex-shrink-0 lg:mx-0 lg:max-w-xl lg:pt-8">
+		<div class="mx-auto max-w-2xl shrink-0 lg:mx-0 lg:max-w-xl lg:pt-8">
 			<Logo class="h-11" />
 
 			<div class="mt-24 sm:mt-32 lg:mt-16">
 				<a href="https://upstash.com/blog/tag/announcement" class="inline-flex space-x-6">
 					<span
 						class="rounded-full bg-upstash-500/10 px-3 py-1 text-sm font-semibold leading-6 text-upstash-400 ring-1 ring-inset ring-indigo-500/20"
-						>What's new</span
 					>
+						What's new
+					</span>
 					<span
 						class="inline-flex items-center space-x-2 text-sm font-medium leading-6 text-gray-300"
 					>
@@ -82,20 +84,20 @@
 			</h1>
 
 			<p class="mt-6 text-lg leading-8 text-gray-300">
-				Upstash is a serverless data platform that provides Redis, Kafka and QStash.
+				Upstash is a serverless data platform that provides Redis, Vector, Search and QStash.
 			</p>
 
 			<div class="mt-10 flex items-center gap-x-6">
 				{#if !data.user}
-					<a href={SIGNUP_PATH} class={buttonVariants()}> Get started </a>
+					<a href={resolve(SIGNUP_PATH)} class={buttonVariants()}> Get started </a>
 
-					<a href={SIGNIN_PATH} class="text-sm font-semibold leading-6 text-white">
+					<a href={resolve(SIGNIN_PATH)} class="text-sm font-semibold leading-6 text-white">
 						Sign in
 
 						<span aria-hidden="true">→</span>
 					</a>
 				{:else}
-					<a href={APP_PATH} class={buttonVariants()}>Go to dashboard </a>
+					<a href={resolve(APP_PATH)} class={buttonVariants()}>Go to dashboard </a>
 				{/if}
 			</div>
 		</div>

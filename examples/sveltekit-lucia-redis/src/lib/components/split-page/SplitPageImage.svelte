@@ -1,18 +1,16 @@
 <script lang="ts">
-	import { cn } from '$lib/utils/cn';
+	import { cn } from '#lib/utils/cn.ts';
 
-	let className: string | undefined = undefined;
-
-	export { className as class };
-	export let backgroundImage ='/side-pic.jpeg';
+	let {
+		class: className,
+		backgroundImage = '/side-pic.jpeg'
+	}: { class?: string; backgroundImage?: string } = $props();
 </script>
 
 <div
 	class={cn('absolute inset-0 bg-cover', className)}
-	style="background-image: url({backgroundImage});"
-/>
+	style:background-image="url({backgroundImage})"
+></div>
 
-<!-- bottom black/80 to transaprent top-->
-<div class="absolute inset-0 bg-gradient-to-t from-black to-transparent" />
-
-<slot />
+<!-- bottom black to transparent top-->
+<div class="absolute inset-0 bg-linear-to-t from-black to-transparent"></div>

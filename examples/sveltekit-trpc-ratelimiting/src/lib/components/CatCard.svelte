@@ -1,58 +1,41 @@
 <script lang="ts">
-	import type { Cat } from '$lib/types';
-	import { cn } from '$lib/utils/class-utils';
-	import { ArrowUp, Cat as CatIcon } from 'lucide-svelte';
-	import CatPawIcon from './CatPawIcon.svelte';
-	import { fade, scale } from 'svelte/transition';
-	import { page } from '$app/stores';
-	import { api } from '$lib/api/api';
-	import toast from 'svelte-french-toast';
+	import type { Cat } from '#lib/types/index.ts';
+	import { cn } from '#lib/utils/class-utils.ts';
+	import CatIcon from '@lucide/svelte/icons/cat';
+	import { createMutation } from '@tanstack/svelte-query';
 	import { TRPCClientError } from '@trpc/client';
-	import { createEventDispatcher } from 'svelte';
+	import { toast } from 'svelte-sonner';
+	import { fade, scale } from 'svelte/transition';
+	import { page } from '$app/state';
+	import { api } from '#lib/api/api.ts';
+	import CatPawIcon from './CatPawIcon.svelte';
 
-	export let cat: Cat;
-
-	const dispatch = createEventDispatcher<{
-		highfive: { id: string };
-	}>();
-	const client = api($page);
-	const highfiveMutation = client.public.cat.highfive.createMutation();
-
-	let error: string | null = null;
-	let showIcon = false;
+	let { cat, onhighfive }: { cat: Cat; onhighfive: () => void } = $props();
 
 	const TOAST_DURATION = 1500;
 
-	async function highfive(catId: string) {
-		try {
-			await $highfiveMutation.mutateAsync({ id: catId });
+	let showIcon = $state(false);
 
-			dispatch('highfive', { id: catId });
+	const highfive = createMutation(() =>
+		api(page).public.cat.highfive.mutationOptions({
+			onSuccess: () => {
+				onhighfive();
+				toast.success('Highfived!', { duration: TOAST_DURATION });
 
-			toast.success('Highfived!', {
-				duration: TOAST_DURATION
-			});
-		} catch (err) {
-			if (err instanceof TRPCClientError) {
-				// Could potentially JSON.parse(err.message) to get the limit and remaining	values.
-				error = 'Sorry, you can only highfive 1 cat per minute.';
-			} else {
-				error = 'Unknown error';
+				showIcon = true;
+				setTimeout(() => (showIcon = false), TOAST_DURATION);
+			},
+			onError: (err: unknown) => {
+				// Could potentially JSON.parse(err.message) to get the limit and remaining values.
+				const rateLimited =
+					err instanceof TRPCClientError && err.data?.code === 'TOO_MANY_REQUESTS';
+
+				toast.error(
+					rateLimited ? 'Sorry, you can only highfive 1 cat per minute.' : 'Unknown error'
+				);
 			}
-
-			toast.error(error);
-		}
-	}
-
-	$: loading = $highfiveMutation.isLoading;
-	$: success = $highfiveMutation.isSuccess;
-
-	$: if (success) {
-		showIcon = true;
-		setTimeout(() => {
-			showIcon = false;
-		}, TOAST_DURATION);
-	}
+		})
+	);
 </script>
 
 <li
@@ -62,7 +45,7 @@
 		<div class="relative">
 			<div class="absolute -top-4 -left-4">
 				<div
-					class="relative inline-flex group-hover:scale-[130%] group-hover:rotate-0 -rotate-[20deg] items-center p-1 h-9 w-9 justify-center rounded-full border border-transparent shadow-sm text-sm font-medium text-white bg-red-500 hover:bg-red-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 transition ease-in-out duration-150"
+					class="relative inline-flex group-hover:scale-[130%] group-hover:rotate-0 -rotate-[20deg] items-center p-1 h-9 w-9 justify-center rounded-full border border-transparent shadow-sm text-sm font-medium text-white bg-red-500 hover:bg-red-600 focus:outline-hidden focus:ring-2 focus:ring-offset-2 focus:ring-red-500 transition ease-in-out duration-150"
 				>
 					<CatIcon class="h-5 w-5" />
 				</div>
@@ -80,18 +63,14 @@
 				</div>
 			{/if}
 
-			<img
-				class="mx-auto h-64 w-64 flex-shrink-0 rounded-xl"
-				src={cat.url}
-				alt="{cat.name} portrait"
-			/>
+			<img class="mx-auto h-64 w-64 shrink-0 rounded-xl" src={cat.url} alt="{cat.name} portrait" />
 		</div>
 
 		<h3 class="mt-6 text-xl font-bold">
 			This is {cat.name}
 		</h3>
 
-		<dl class="mt-1 flex flex-grow flex-col justify-between">
+		<dl class="mt-1 flex grow flex-col justify-between">
 			<dt class="sr-only">Description</dt>
 			<dd class="text-base text-gray-500">
 				{cat.description}
@@ -122,11 +101,11 @@
 		<div class="-mt-px flex divide-x divide-gray-200">
 			<div class="flex relative w-0 flex-1">
 				<button
-					disabled={loading}
-					on:click={() => highfive(cat.id)}
+					disabled={highfive.isPending}
+					onclick={() => highfive.mutate({ id: cat.id })}
 					class={cn(
 						'relative -mr-px group inline-flex w-0 flex-1 items-center justify-center gap-x-3 rounded-bl-lg border border-transparent py-4 text-base font-bold uppercase text-red-500',
-						loading && 'cursor-wait opacity-50'
+						highfive.isPending && 'cursor-wait opacity-50'
 					)}
 				>
 					High five

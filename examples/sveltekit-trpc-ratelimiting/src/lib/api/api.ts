@@ -1,24 +1,16 @@
 /**
  * This is the client-side entrypoint for the tRPC API.
  */
-import type { AppRouter } from '$lib/api/root';
-import type { QueryClient } from '@tanstack/svelte-query';
+import type { AppRouter } from '#lib/api/root.ts';
 import type { inferRouterInputs, inferRouterOutputs } from '@trpc/server';
 import superjson from 'superjson';
-import { svelteQueryWrapper } from 'trpc-svelte-query-adapter';
-import { type TRPCClientInit, createTRPCClient } from 'trpc-sveltekit';
+import { createTRPCClient, createTRPCQueryOptions, type TRPCClientInit } from 'trpc-sveltekit';
 
-let browserClient: ReturnType<typeof svelteQueryWrapper<AppRouter>>;
-
-export function api(init?: TRPCClientInit, queryClient?: QueryClient) {
-	const isBrowser = typeof window !== 'undefined';
-	if (isBrowser && browserClient) return browserClient;
-	const client = svelteQueryWrapper<AppRouter>({
-		client: createTRPCClient<AppRouter>({ init, transformer: superjson }),
-		queryClient
-	});
-	if (isBrowser) browserClient = client;
-	return client;
+/**
+ * TanStack Query options (query, mutation and keys) for every procedure.
+ */
+export function api(init?: TRPCClientInit) {
+	return createTRPCQueryOptions(createTRPCClient<AppRouter>({ init, transformer: superjson }));
 }
 
 /**

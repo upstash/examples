@@ -1,11 +1,9 @@
 <script lang="ts">
-	import { invalidateAll } from '$app/navigation';
-	import CatCard from '$lib/components/CatCard.svelte';
-	import type { PageData } from './$types';
+	import { refreshAll } from '$app/navigation';
+	import CatCard from '#lib/components/CatCard.svelte';
+	import type { PageProps } from './$types';
 
-	export let data: PageData;
-
-	$: ({ cats } = data);
+	let { data }: PageProps = $props();
 </script>
 
 <div class="mx-auto max-w-7xl pb-24 pt-10 sm:pb-32 lg:px-8 lg:py-40">
@@ -16,13 +14,8 @@
 	</div>
 
 	<ul role="list" class="grid grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-2 xl:grid-cols-4">
-		{#each cats as cat (cat.id)}
-			<CatCard
-				{cat}
-				on:highfive={() => {
-					invalidateAll();
-				}}
-			/>
+		{#each data.cats as cat (cat.id)}
+			<CatCard {cat} onhighfive={() => refreshAll()} />
 		{/each}
 	</ul>
 </div>

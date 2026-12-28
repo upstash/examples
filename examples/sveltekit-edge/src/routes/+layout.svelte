@@ -1,8 +1,8 @@
 <script lang="ts">
-	import type { LayoutData } from './$types';
+	import type { LayoutProps } from './$types';
 	import '../app.css';
 
-	export let data: LayoutData;
+	let { children }: LayoutProps = $props();
 </script>
 
 <svelte:head>
@@ -10,7 +10,7 @@
 </svelte:head>
 
 <main>
-	<slot />
+	{@render children()}
 </main>
 
 <style>

@@ -1,16 +1,13 @@
 <script lang="ts">
-	import type { PageData } from './$types';
+	import type { PageProps } from './$types';
 	import '../app.css';
-	import type { Todo } from '$lib/types';
 
 	import TodoItem from '../components/Todo.svelte';
 
-	export let data: PageData;
+	let { data }: PageProps = $props();
 
-	$: ({ todos } = data);
-
-	$: uncheckedTodos = todos ? todos.filter((todo) => !todo.status) : [];
-	$: checkedTodos = todos ? todos.filter((todo) => todo.status) : [];
+	let uncheckedTodos = $derived(data.todos.filter((todo) => !todo.status));
+	let checkedTodos = $derived(data.todos.filter((todo) => todo.status));
 </script>
 
 <svelte:head>
@@ -46,7 +43,7 @@
 	<p class="repo-link">
 		<a
 			target="_blank"
-			href="https://github.com/upstash/redis-examples/tree/master/svelte-kit-todo-app-with-redis"
+			href="https://github.com/upstash/examples/tree/main/examples/sveltekit-todo-app-with-redis"
 		>
 			View source on GitHub
 		</a>
