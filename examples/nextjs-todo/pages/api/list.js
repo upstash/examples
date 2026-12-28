@@ -1,11 +1,6 @@
-export default async (req, res) => {
-  const token = "REPLACE_YOUR_TOKEN";
-  const url = `https://REPLACE_YOUR_ENDPOINT/lrange/todo/0/100?_token=${token}`;
+import { redis } from "../../lib/redis";
 
-  return fetch(url)
-    .then((r) => r.json())
-    .then((data) => {
-      const result = JSON.stringify(data.result);
-      return res.status(200).json(result);
-    });
-};
+export default async function handler(req, res) {
+  const todos = await redis("LRANGE", "todo", 0, 100);
+  return res.status(200).json(todos);
+}

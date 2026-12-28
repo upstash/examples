@@ -14,7 +14,7 @@ export default function Home() {
   const addTodo = (event) => {
     setLoading(true);
     event.preventDefault();
-    fetch(`/api/add?todo=${todo}`)
+    fetch(`/api/add?todo=${encodeURIComponent(todo)}`, { method: "POST" })
       .then((res) => res.json())
       .then((data) => {
         loadTodos();
@@ -23,7 +23,7 @@ export default function Home() {
 
   const removeTodo = (rtodo) => {
     setLoading(true);
-    fetch(`/api/remove?todo=${rtodo}`)
+    fetch(`/api/remove?todo=${encodeURIComponent(rtodo)}`, { method: "POST" })
       .then((res) => res.json())
       .then((data) => {
         loadTodos();
@@ -31,7 +31,6 @@ export default function Home() {
   };
 
   const loadTodos = () => {
-    console.log("load todos");
     fetch("/api/list")
       .then((res) => res.json())
       .then((data) => {
@@ -41,7 +40,6 @@ export default function Home() {
   };
 
   useEffect(() => {
-    console.log("effect");
     setLoading(true);
     loadTodos();
   }, []);
@@ -58,7 +56,7 @@ export default function Home() {
       <main className={styles.main}>
         <div className={styles.grid}>
           <h1 className={styles.title}>
-            TODO App with <a href="https://blog.upstash.com/nextjs-todo">Next.js!</a>
+            TODO App with <a href="https://upstash.com/blog/nextjs-todo">Next.js!</a>
             <br />
             <br />
           </h1>
@@ -79,7 +77,7 @@ export default function Home() {
           )}
 
           {data.map((item) => (
-            <a href="#" onClick={() => removeTodo(item)} className={styles.card}>
+            <a key={item} href="#" onClick={() => removeTodo(item)} className={styles.card}>
               <p>{item}</p>
             </a>
           ))}
@@ -87,7 +85,7 @@ export default function Home() {
       </main>
 
       <footer className={styles.footer}>
-        <a href="https://blog.upstash.com/nextjs-todo" target="_blank" rel="noopener noreferrer">
+        <a href="https://upstash.com/blog/nextjs-todo" target="_blank" rel="noopener noreferrer">
           Powered by{" "}
           <span className={styles.logo}>
             <Image src="/logo.png" alt="Upstash Logo" width={87} height={25} />
