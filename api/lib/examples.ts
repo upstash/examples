@@ -130,7 +130,8 @@ export function loadExamples(): Example[] {
 
     for (const id of readmes) {
       const source = readFileSync(path.join(EXAMPLES_DIR, id), "utf8");
-      if (!source.startsWith("---")) {
+      // Only plain YAML: gray-matter would evaluate a block that starts with `---js`.
+      if (!/^---\r?\n/.test(source)) {
         // A nested README, for example of a client directory, is listed only if it has front matter.
         if (path.posix.dirname(id) === name) {
           problems.push(`examples/${id}: front matter is missing, see .github/README_TEMPLATE.md`);
@@ -162,7 +163,9 @@ export function loadExamples(): Example[] {
         .replace(/ \//g, "-")
         .replace(/[^\w-]/g, "");
       const existing = idBySlug.get(slug);
-      if (existing) {
+      if (!slug) {
+        problems.push(`examples/${id}: title needs at least one letter or digit from a-z and 0-9`);
+      } else if (existing) {
         problems.push(`examples/${id}: title is already used by examples/${existing}`);
       }
       idBySlug.set(slug, id);
