@@ -1,1 +1,14 @@
 @import "tailwindcss";
+
+:root {
+  color-scheme: light dark;
+}
+
+body {
+  @apply bg-white text-neutral-900 dark:bg-neutral-950 dark:text-neutral-100;
+}
+
+:focus-visible {
+  outline: 2px solid #00c98d;
+  outline-offset: 2px;
+}
