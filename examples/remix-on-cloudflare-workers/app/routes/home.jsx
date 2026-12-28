@@ -1,4 +1,4 @@
-import { Form, redirect } from "react-router";
+import { Form, redirect, useNavigation } from "react-router";
 import redis from "../utils/redis.server.js";
 
 export const loader = async () => {
@@ -14,19 +14,23 @@ export const action = async () => {
 
 export default function Home({ loaderData }) {
   const { count, loadingTime } = loaderData;
+  const navigation = useNavigation();
 
   return (
-    <div style={{ fontFamily: "system-ui, sans-serif", lineHeight: "1.4" }}>
+    <main>
       <h1>Record speeds with Remix on Cloudflare and Upstash Redis</h1>
-      <p>The button below was clicked {count} times already.</p>
+      <p className="description">A click counter on Cloudflare Workers, stored in Upstash Redis.</p>
+
+      <p className="count">{count}</p>
+      <p className="label">clicks so far</p>
       <Form method="post">
-        <button type="submit">Click me!</button>
+        <button type="submit" disabled={navigation.state !== "idle"}>Click me!</button>
       </Form>
-      <p>
+      <p className="latency">
         It took <b>{loadingTime} ms</b> to read the number of button clicks from{" "}
         <a href="https://upstash.com/redis">Upstash Redis</a>{" "}
         <a href="https://upstash.com/docs/redis/features/globaldatabase">Global Database</a>.
       </p>
-    </div>
+    </main>
   );
 }

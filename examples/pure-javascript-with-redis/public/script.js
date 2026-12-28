@@ -1,41 +1,45 @@
-function createCard(element, className, innerText) {
-  const e = document.createElement(element);
-  e.href = "#";
-  e.className = className;
-  e.innerText = innerText;
-  return e;
+const form = document.querySelector("#todoForm");
+const list = document.querySelector("#todos");
+const message = document.querySelector("#message");
+
+async function request(method, todo) {
+  const response = await fetch("/api/todos", { method, body: todo });
+  if (!response.ok) throw new Error(`The server returned ${response.status}`);
+  return response;
+}
+
+function createItem(todo) {
+  const button = document.createElement("button");
+  button.textContent = todo;
+  button.addEventListener("click", () => update("DELETE", todo));
+
+  const item = document.createElement("li");
+  item.append(button);
+  return item;
 }
 
 async function listTodos() {
-  const response = await fetch("/api/todos");
-  if (!response.ok) return;
+  const response = await request("GET");
   const todos = await response.json();
-  document.querySelectorAll(".card").forEach((e) => e.remove());
-  const grid = document.querySelector(".grid");
-  for (const todo of todos) {
-    grid.appendChild(createCard("a", "card", todo)).addEventListener("click", (event) => removeTodo(event, todo));
+  list.replaceChildren(...todos.map(createItem));
+  message.textContent = todos.length ? "Click a todo to remove it." : "No todos yet. Add the first one above.";
+}
+
+/** Adds or removes a todo, or only lists them when there is no method. */
+async function update(method, todo) {
+  try {
+    if (method) await request(method, todo);
+    if (method === "POST") form.reset();
+    await listTodos();
+  } catch (error) {
+    console.error(error);
+    message.textContent = "Something went wrong. Please try again.";
   }
 }
 
-async function removeTodo(event, todo) {
+form.addEventListener("submit", (event) => {
   event.preventDefault();
-  const response = await fetch("/api/todos", { method: "DELETE", body: todo });
-  if (response.ok) {
-    listTodos();
-  }
-}
+  update("POST", form.elements.todo.value);
+});
 
-async function addTodo(event) {
-  event.preventDefault();
-  const input = event.target.elements.cardInput;
-  const response = await fetch("/api/todos", { method: "POST", body: input.value });
-  if (response.ok) {
-    input.value = "";
-    listTodos();
-  }
-}
-
-window.onload = () => {
-  document.querySelector(".cardForm").addEventListener("submit", (event) => addTodo(event));
-  listTodos();
-};
+update();

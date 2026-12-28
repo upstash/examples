@@ -51,25 +51,34 @@ export default function Home({ loaderData }: Route.ComponentProps) {
   }, [isAdding]);
 
   return (
-    <main className="container">
+    <main>
+      <h1>Todos</h1>
+      <p className="description">A todo list built with Remix, and stored in Upstash Redis.</p>
+
       <Form ref={formRef} method="post">
         <input
           ref={inputRef}
           type="text"
           name="text"
           autoComplete="off"
-          className="input"
           aria-label="Add todo"
           placeholder="What needs to be done?"
           disabled={isCreating}
         />
+        <button type="submit" disabled={isCreating}>
+          Add
+        </button>
       </Form>
 
-      <div className="todos">
-        {uncheckedTodos.map((todo) => (
-          <TodoItem key={todo.id} {...todo} />
-        ))}
-      </div>
+      {todos.length === 0 && <p className="empty">No todos yet. Add the first one above.</p>}
+
+      {uncheckedTodos.length > 0 && (
+        <div className="todos">
+          {uncheckedTodos.map((todo) => (
+            <TodoItem key={todo.id} {...todo} />
+          ))}
+        </div>
+      )}
 
       {checkedTodos.length > 0 && (
         <div className="todos todos-done">

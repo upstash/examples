@@ -1,46 +1,28 @@
 <!DOCTYPE html>
 <html lang="en">
-
-<head>
-    <meta charset="UTF-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Todo Upstash</title>
-
     <link rel="stylesheet" href="style.css" />
+  </head>
 
-</head>
+  <body>
+    <main>
+      <h1>Todo app with JavaScript</h1>
+      <p class="description">
+        A todo list without a framework, stored in <a href="https://upstash.com">Upstash Redis</a>.
+      </p>
 
-<body>
+      <form id="todoForm">
+        <input name="todo" aria-label="New todo" placeholder="What needs to be done?" autocomplete="off" required />
+        <button>Add</button>
+      </form>
 
-    <div class="container">
-
-        <main class="main">
-
-            <div class="grid">
-
-                <h1 class="title">
-                    TODO App with Javascript!
-                    <br />
-                    <br />
-                </h1>
-
-                <form id="cardForm" class="cardForm">
-                    <input id="cardInput" class="cardInput" type="text" name="todo"
-                        placeholder="Enter your exciting TODO item!" />
-                </form>
-
-            </div>
-
-        </main>
-
-        <footer class="footer">
-            <a href="https://upstash.com/" target="_blank" rel="noopener noreferrer"> Powered with Upstash </a>
-        </footer>
-
-    </div>
+      <ul id="todos"></ul>
+      <p id="message" role="status"></p>
+    </main>
 
     <script src="script.js"></script>
-</body>
-
+  </body>
 </html>
