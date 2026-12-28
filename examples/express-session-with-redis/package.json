@@ -1,17 +1,22 @@
 {
   "name": "express-session-with-redis",
   "version": "1.0.0",
+  "private": true,
   "description": "use serverless redis to store your session of your express application",
+  "type": "module",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "start": "node --env-file=.env index.js"
   },
   "author": "upstash",
   "license": "ISC",
+  "engines": {
+    "node": ">=22"
+  },
   "dependencies": {
-    "connect-redis": "^7.1.0",
-    "express": "^4.18.2",
-    "express-session": "^1.17.3",
-    "redis": "^4.6.7"
+    "connect-redis": "^11.0.0",
+    "express": "^5.3.0",
+    "express-session": "^1.19.0",
+    "redis": "^6.4.0"
   }
 }

@@ -1,49 +1,52 @@
-const express = require("express");
-const parseurl = require("parseurl");
-const session = require("express-session");
-const redis = require("redis");
+import { RedisStore } from "connect-redis";
+import express from "express";
+import session from "express-session";
+import { createClient } from "redis";
 
-const RedisStore = require("connect-redis")(session);
-const client = redis.createClient({
-  // REPLACE HERE
-});
+const { REDIS_URL, SESSION_SECRET, PORT = 8080 } = process.env;
+if (!REDIS_URL || !SESSION_SECRET) {
+  throw new Error("REDIS_URL and SESSION_SECRET must be set");
+}
+
+const client = createClient({ url: REDIS_URL });
+client.on("error", (err) => console.error("Redis error", err));
+await client.connect();
 
 const app = express();
 
+// Cloud Run terminates TLS in front of the container
+app.set("trust proxy", 1);
+
 app.use(
   session({
-    store: new RedisStore({ client: client }),
-    secret: "forest cat",
+    store: new RedisStore({ client }),
+    secret: SESSION_SECRET,
     resave: false,
-    saveUninitialized: true,
+    saveUninitialized: false,
+    cookie: { secure: "auto" },
   }),
 );
 
-app.use(function (req, res, next) {
-  if (!req.session.views) {
-    req.session.views = {};
-  }
-
-  // get the url pathname
-  const pathname = parseurl(req).pathname;
-
-  // count the views
-  req.session.views[pathname] = (req.session.views[pathname] || 0) + 1;
+app.use((req, res, next) => {
+  // count the views of each path
+  req.session.views ??= {};
+  req.session.views[req.path] = (req.session.views[req.path] || 0) + 1;
   next();
 });
 
-app.get("/", function (req, res, next) {
-  res.send(`you viewed this page ${req.session.views["/"]} times`);
+app.get(["/", "/foo", "/bar"], (req, res) => {
+  res.send(`you viewed this page ${req.session.views[req.path]} times`);
 });
 
-app.get("/foo", function (req, res, next) {
-  res.send(`you viewed this page ${req.session.views["/foo"]} times`);
+const server = app.listen(PORT, (err) => {
+  if (err) throw err;
+  console.log(`The app listening on port ${PORT}!`);
 });
 
-app.get("/bar", function (req, res, next) {
-  res.send(`you viewed this page ${req.session.views["/bar"]} times`);
-});
+// Cloud Run sends SIGTERM before it stops an instance
+process.once("SIGTERM", shutdown);
+process.once("SIGINT", shutdown);
 
-app.listen(8080, function () {
-  console.log("The app listening on port 8080!");
-});
+function shutdown() {
+  server.close(() => client.close());
+}

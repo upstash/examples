@@ -1,20 +1,18 @@
-/**
- * HTTP Cloud Function.
- * This function is exported by index.js, and is executed when
- * you make an HTTP request to the deployed function's endpoint.
- *
- * @param {Object} req Cloud Function request context.
- *                     More info: https://expressjs.com/en/api.html#req
- * @param {Object} res Cloud Function response context.
- *                     More info: https://expressjs.com/en/api.html#res
- */
+const functions = require("@google-cloud/functions-framework");
 const Redis = require("ioredis");
 
-if (typeof client === "undefined") {
-  const client = new Redis("REPLACE_YOUR_UPSTASH_REDIS_URL");
-}
+// Created outside the function so warm instances reuse the connection
+const client = new Redis(process.env.REDIS_URL);
+client.on("error", (err) => console.error("Redis error", err));
 
-exports.helloGET = async (req, res) => {
+/**
+ * HTTP Cloud Run function.
+ * It is executed when you make an HTTP request to the deployed function's endpoint.
+ *
+ * @param {Object} req Request context. More info: https://expressjs.com/en/api.html#req
+ * @param {Object} res Response context. More info: https://expressjs.com/en/api.html#res
+ */
+functions.http("helloGET", async (req, res) => {
   const count = await client.incr("counter");
   res.send(`Page view:${count}`);
-};
+});

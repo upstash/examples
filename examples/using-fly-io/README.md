@@ -18,17 +18,30 @@ author: "enesakar"
   </p>
 </div>
 
-This is a simple application used in the [fly.io Getting Started](https://fly.io/docs/getting-started/node/) documentation showing how to deploy a Node application using Flyctl's builtin Nodejs deployment option.
+This is a simple application, based on the Node.js guide in the [fly.io documentation](https://fly.io/docs/js/), showing how to deploy a Node application that counts its visitors in Upstash Redis.
 
-- Run flyctl init
-- When prompted for a builder, select builtin Nodejs.
-- Run flyctl deploy
+### Run Locally
+
+Copy `.env.example` to `.env` and fill in the REST URL and token of your database.
+
+```bash
+npm install
+npm run dev
+```
+
+### Deploy
+
+```bash
+fly launch --no-deploy
+fly secrets set UPSTASH_REDIS_REST_URL=<YOUR_REST_URL> UPSTASH_REDIS_REST_TOKEN=<YOUR_REST_TOKEN>
+fly deploy
+```
 
 ### Learn More
 
 To learn more about Upstash and its services, check out the following resources:
 
-- [Documentation](https://docs.upstash.com)
+- [Documentation](https://upstash.com/docs)
 - [Website](https://upstash.com)
 - [Blog](https://upstash.com/blog)
 - [Console](https://console.upstash.com)
