@@ -1,22 +1,22 @@
 {
-  "name": "cf-redis-wh",
-  "version": "0.0.0",
-  "private": true,
-  "scripts": {
-    "deploy": "wrangler deploy",
-    "dev": "wrangler dev",
-    "start": "wrangler dev",
-    "test": "vitest",
-    "cf-typegen": "wrangler types"
-  },
-  "devDependencies": {
-    "@cloudflare/vitest-pool-workers": "^0.5.2",
-    "@cloudflare/workers-types": "^4.20241230.0",
-    "typescript": "^5.5.2",
-    "vitest": "2.1.8",
-    "wrangler": "^3.60.3"
-  },
-  "dependencies": {
-    "@upstash/redis": "^1.34.3"
-  }
+	"name": "cf-redis-wh",
+	"version": "0.0.0",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"deploy": "wrangler deploy",
+		"dev": "wrangler dev",
+		"start": "wrangler dev",
+		"test": "vitest run",
+		"typecheck": "wrangler types && tsc"
+	},
+	"dependencies": {
+		"@upstash/redis": "^1.41.1"
+	},
+	"devDependencies": {
+		"@cloudflare/vitest-plugin": "^1.13.2",
+		"typescript": "^7.1.2",
+		"vitest": "^5.1.2",
+		"wrangler": "^4.177.0"
+	}
 }

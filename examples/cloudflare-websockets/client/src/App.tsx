@@ -1,10 +1,14 @@
 import { useRef, useEffect } from "react";
 import { useChat } from "./hooks/useChat";
 
+const WORKER_URL = import.meta.env.VITE_WORKER_URL;
+
+if (!WORKER_URL) {
+  throw new Error("Set VITE_WORKER_URL. See .env.example.");
+}
+
 function App() {
-  const { messages, status, sendMessage, currentUserId } = useChat(
-    import.meta.env.VITE_WORKER_URL
-  );
+  const { messages, status, sendMessage, currentUserId } = useChat(WORKER_URL);
   const messageRef = useRef<HTMLInputElement>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
@@ -108,7 +112,7 @@ function App() {
               placeholder="Type a message..."
               disabled={status !== "connected"}
               className="flex-1 px-4 py-2 bg-gray-700 text-gray-200 border border-gray-600 rounded-md 
-                       focus:outline-none focus:border-blue-500 placeholder-gray-400"
+                       focus:outline-hidden focus:border-blue-500 placeholder-gray-400"
             />
             <button
               type="submit"

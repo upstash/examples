@@ -1,0 +1,19 @@
+{
+	"$schema": "./node_modules/wrangler/config-schema.json",
+	"name": "cf-redis-wh",
+	"main": "src/index.ts",
+	"compatibility_date": "2026-12-01",
+	"compatibility_flags": ["nodejs_compat"],
+	"observability": {
+		"enabled": true,
+		"head_sampling_rate": 1,
+	},
+	// Read from .env in development. See the README for production.
+	"secrets": {
+		"required": ["UPSTASH_REDIS_REST_URL", "UPSTASH_REDIS_REST_TOKEN"],
+	},
+	"durable_objects": {
+		"bindings": [{ "name": "CHAT", "class_name": "ChatRoom" }],
+	},
+	"migrations": [{ "tag": "v1", "new_sqlite_classes": ["ChatRoom"] }],
+}

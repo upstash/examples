@@ -54,51 +54,59 @@ We use Upstash Redis sorted sets to store chat messages with timestamps as score
 - Message history on connection
 - Clean mobile-responsive UI
 - Modern chat bubble interface
-- Typing indicators (optional)
 
-# Deployment
+# Development
 
-## Prerequisites
+Requires Node.js 22.12 or newer.
 
-1. Upstash Redis database
-2. Cloudflare account
-3. wrangler CLI installed (`npm i -g wrangler`)
-
-## Environment Variables
-
-Edit the environment variables in the `wrangler.toml` file of your `worker` directory:
-
-```toml
-name = "chat-app"
-main = "src/index.ts"
-compatibility_date = "2024-01-01"
-
-[vars]
-UPSTASH_REDIS_REST_URL = "YOUR_REDIS_URL"
-UPSTASH_REDIS_REST_TOKEN = "YOUR_REDIS_TOKEN"
-```
-
-## Deploy the Worker
+1. Create a Redis database in the [Upstash Console](https://console.upstash.com).
+2. In the `worker` directory, copy `.env.example` to `.env`, and fill in `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` from the REST API section of the database page. Then start the worker on port 8787:
 
 ```bash
 cd worker
-pnpm install
-npm run deploy
+cp .env.example .env
+npm install
+npm run dev
+```
+
+3. In another terminal, start the frontend:
+
+```bash
+cd client
+cp .env.example .env
+npm install
+npm run dev
+```
+
+`npm test` in the `worker` directory runs the tests of the worker in the Workers runtime.
+
+# Deployment
+
+You need a Cloudflare account. `npx wrangler login` signs you in.
+
+## Deploy the Worker
+
+The first deployment also uploads the two values in `.env` as [secrets](https://developers.cloudflare.com/workers/configuration/secrets/). After that, `npm run deploy` is enough.
+
+```bash
+cd worker
+npm run deploy -- --secrets-file .env
 ```
 
 ## Deploy the Frontend
 
+Set `VITE_WORKER_URL` in `client/.env` to the URL of the deployed worker, with `wss://` in place of `https://`. Then:
+
 ```bash
 cd client
-pnpm install
-pnpm run deploy
+npm run deploy
 ```
 
 ### Learn More
 
 To learn more about the technologies used, check out:
 
-- [Upstash Redis Documentation](https://docs.upstash.com/redis)
+- [Upstash Redis Documentation](https://upstash.com/docs/redis)
 - [Cloudflare Workers Documentation](https://developers.cloudflare.com/workers)
 - [Cloudflare WebSocket API](https://developers.cloudflare.com/workers/runtime-apis/websockets)
 - [Upstash Discord](https://upstash.com/discord)

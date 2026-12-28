@@ -1,109 +1,92 @@
+import { DurableObject } from "cloudflare:workers";
 import { Redis } from "@upstash/redis/cloudflare";
 
 type ChatMessage = {
 	userId: string;
 	message: string;
 	timestamp: number;
-}
+};
 
-export class ChatRoom {
-	state: DurableObjectState;
-	sessions: Map<WebSocket, string>;
-	env: Env;
+const MAX_MESSAGE_LENGTH = 1000;
 
-	constructor(state: DurableObjectState, env: Env) {
-		this.state = state;
-		this.sessions = new Map();
-		this.env = env;
-	}
+/**
+ * Holds the WebSocket connections of the chat, and broadcasts each message to them.
+ *
+ * It uses the WebSocket Hibernation API: Cloudflare can evict the object from memory while nobody sends
+ * a message, and keeps the connections open.
+ */
+export class ChatRoom extends DurableObject<Env> {
+	redis: Redis;
 
-	async fetch(request: Request) {
-		const upgradeHeader = request.headers.get("Upgrade");
-		if (!upgradeHeader || upgradeHeader !== "websocket") {
-			return new Response("Expected Websocket", { status: 426 });
+	constructor(ctx: DurableObjectState, env: Env) {
+		super(ctx, env);
+
+		if (!env.UPSTASH_REDIS_REST_URL || !env.UPSTASH_REDIS_REST_TOKEN) {
+			throw new Error("Set UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN. See .env.example.");
 		}
 
-		const redis = new Redis({
-			url: this.env.UPSTASH_REDIS_REST_URL,
-			token: this.env.UPSTASH_REDIS_REST_TOKEN,
-		});
-
-		const webSocketPair = new WebSocketPair();
-		const [client, server] = Object.values(webSocketPair);
-
-		server.accept();
-
-		server.addEventListener("message", async event => {
-			try {
-				const data = JSON.parse(event.data as string);
-
-				if (data.type === 'init') {
-					// Store the client's userId
-					this.sessions.set(server, data.userId);
-
-					// Send message history after receiving userId
-					const history = await redis.zrange<string[]>("chat:messages", -20, -1);
-					if (history.length > 0) {
-						server.send(JSON.stringify({
-							type: "history",
-							messages: history
-						}));
-					}
-					return;
-				}
-
-				if (data.type === 'message') {
-					const userId = this.sessions.get(server);
-					if (!userId) return;
-
-					const message: ChatMessage = {
-						userId,
-						message: data.content,
-						timestamp: Date.now(),
-					};
-
-					// Store in sorted set
-					await redis.zadd("chat:messages", {
-						score: message.timestamp,
-						member: JSON.stringify(message)
-					});
-
-					await redis.zremrangebyrank("chat:messages", 0, -101);
-
-					// Broadcast to all sessions except sender
-					const messageStr = JSON.stringify(message);
-					this.sessions.forEach((_, session) => {
-						if (session.readyState === WebSocket.READY_STATE_OPEN) {
-							session.send(messageStr);
-						}
-					});
-				}
-			} catch (error) {
-				console.error("Error handling message:", error);
-			}
-		});
-
-		server.addEventListener("close", () => {
-			this.sessions.delete(server);
-		});
-
-		return new Response(null, {
-			status: 101,
-			webSocket: client,
-		});
+		this.redis = Redis.fromEnv(env);
 	}
-}
 
-interface Env {
-	CHAT: DurableObjectNamespace;
-	UPSTASH_REDIS_REST_URL: string;
-	UPSTASH_REDIS_REST_TOKEN: string;
+	async fetch() {
+		const { 0: client, 1: server } = new WebSocketPair();
+		this.ctx.acceptWebSocket(server);
+
+		return new Response(null, { status: 101, webSocket: client });
+	}
+
+	async webSocketMessage(socket: WebSocket, event: string | ArrayBuffer) {
+		try {
+			const data = JSON.parse(event as string);
+
+			if (data.type === "init" && typeof data.userId === "string") {
+				// Store the client's userId on the connection. It survives hibernation.
+				socket.serializeAttachment(data.userId.slice(0, 36));
+
+				// Send message history after receiving userId
+				const messages = await this.redis.zrange<ChatMessage[]>("chat:messages", -20, -1);
+				if (messages.length > 0) {
+					socket.send(JSON.stringify({ type: "history", messages }));
+				}
+				return;
+			}
+
+			if (data.type === "message" && typeof data.content === "string") {
+				const userId: string | null = socket.deserializeAttachment();
+				if (!userId) return;
+
+				const message: ChatMessage = {
+					userId,
+					message: data.content.slice(0, MAX_MESSAGE_LENGTH),
+					timestamp: Date.now(),
+				};
+
+				// Store in sorted set, and keep the last 100 messages
+				await this.redis
+					.pipeline()
+					.zadd("chat:messages", { score: message.timestamp, member: message })
+					.zremrangebyrank("chat:messages", 0, -101)
+					.exec();
+
+				// Broadcast to all connections, including the sender
+				for (const session of this.ctx.getWebSockets()) {
+					if (session.readyState === WebSocket.OPEN) {
+						session.send(JSON.stringify(message));
+					}
+				}
+			}
+		} catch (error) {
+			console.error("Error handling message:", error);
+		}
+	}
 }
 
 export default {
-	async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
-		const chatId = env.CHAT.idFromName("default");
-		const chatRoom = env.CHAT.get(chatId);
-		return chatRoom.fetch(request);
-	}
-}
+	async fetch(request, env) {
+		if (request.headers.get("Upgrade") !== "websocket") {
+			return new Response("Expected Websocket", { status: 426 });
+		}
+
+		return env.CHAT.getByName("default").fetch(request);
+	},
+} satisfies ExportedHandler<Env>;
