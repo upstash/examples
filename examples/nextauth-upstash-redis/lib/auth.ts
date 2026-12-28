@@ -1,11 +1,12 @@
+import type { NextAuthOptions } from "next-auth";
 import GithubProvider from "next-auth/providers/github";
 import { UpstashRedisAdapter } from "@auth/upstash-redis-adapter";
 import { Redis } from "@upstash/redis";
-import { type Adapter } from "next-auth/adapters";
+import type { Adapter } from "next-auth/adapters";
 
 const redis = Redis.fromEnv();
 
-export const authOptions = {
+export const authOptions: NextAuthOptions = {
 	adapter: UpstashRedisAdapter(redis) as Adapter,
 	providers: [
 		GithubProvider({

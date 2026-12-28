@@ -3,7 +3,7 @@
 import { Session } from "next-auth";
 import { signIn, signOut } from "next-auth/react";
 import Image from "next/image";
-import React, { useState } from "react";
+import { useState } from "react";
 
 export function DoAuth({ session }: { session: Session | null }) {
 	const [loading, setLoading] = useState(false);
@@ -19,7 +19,7 @@ export function DoAuth({ session }: { session: Session | null }) {
 						<span className="text-gray-400">{session.user?.email}</span>
 					</div>
 					<button
-						className="bg-slate-800 w-full hover:bg-slate-700 text-gray-100 font-bold py-2 px-4 rounded"
+						className="bg-slate-800 w-full hover:bg-slate-700 text-gray-100 font-bold py-2 px-4 rounded-sm"
 						onClick={() => signOut()}
 					>
 						Sign out
@@ -27,14 +27,14 @@ export function DoAuth({ session }: { session: Session | null }) {
 				</div>
 			) : (
 				<button
-					className="bg-slate-800 hover:bg-slate-700 text-gray-100 font-bold py-2 px-4 rounded"
+					className="bg-slate-800 hover:bg-slate-700 text-gray-100 font-bold py-2 px-4 rounded-sm"
 					onClick={() => {
 						signIn("github");
 						setLoading(true);
 					}}
 					disabled={loading}
 				>
-					{loading ? "Sigining in..." : "Sign in with GitHub"}
+					{loading ? "Signing in..." : "Sign in with GitHub"}
 				</button>
 			)}
 		</>
