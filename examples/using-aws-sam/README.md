@@ -49,7 +49,7 @@ The Serverless Application Model Command Line Interface (SAM CLI) is an extensio
 To use the SAM CLI, you need the following tools.
 
 - SAM CLI - [Install the SAM CLI](https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/serverless-sam-cli-install.html)
-- Node.js - [Install Node.js 10](https://nodejs.org/en/), including the NPM package management tool.
+- Node.js - [Install Node.js 24](https://nodejs.org/en/), including the NPM package management tool.
 - Docker - [Install Docker community edition](https://hub.docker.com/search/?type=edition&offering=community)
 
 To build and deploy your application for the first time, run the following in your shell:
@@ -63,6 +63,7 @@ The first command will build the source of your application. The second command 
 
 - **Stack Name**: The name of the stack to deploy to CloudFormation. This should be unique to your account and region, and a good starting point would be something matching your project name.
 - **AWS Region**: The AWS region you want to deploy your app to.
+- **Parameter RedisUrl**: The TCP connection string of your Upstash database. It starts with `rediss://`.
 - **Confirm changes before deploy**: If set to yes, any change sets will be shown to you before execution for manual review. If set to no, the AWS SAM CLI will automatically deploy application changes.
 - **Allow SAM CLI IAM role creation**: Many AWS SAM templates, including this example, create AWS IAM roles required for the AWS Lambda function(s) included to access AWS services. By default, these are scoped down to minimum required permissions. To deploy an AWS CloudFormation stack which creates or modifies IAM roles, the `CAPABILITY_IAM` value for `capabilities` must be provided. If permission isn't provided through this prompt, to deploy this example you must explicitly pass `--capabilities CAPABILITY_IAM` to the `sam deploy` command.
 - **Save arguments to samconfig.toml**: If set to yes, your choices will be saved to a configuration file inside the project, so that in the future you can just re-run `sam deploy` without parameters to deploy changes to your application.
@@ -84,14 +85,14 @@ Test a single function by invoking it directly with a test event. An event is a 
 Run functions locally and invoke them with the `sam local invoke` command.
 
 ```bash
-using-aws-sam$ sam local invoke HelloWorldFunction --event events/event.json
+using-aws-sam$ sam local invoke HelloWorldFunction --event events/event.json --parameter-overrides RedisUrl=<YOUR_REDIS_URL>
 ```
 
 The SAM CLI can also emulate your application's API. Use the `sam local start-api` to run the API locally on port 3000.
 
 ```bash
-using-aws-sam$ sam local start-api
-using-aws-sam$ curl http://localhost:3000/
+using-aws-sam$ sam local start-api --parameter-overrides RedisUrl=<YOUR_REDIS_URL>
+using-aws-sam$ curl http://localhost:3000/hello
 ```
 
 The SAM CLI reads the application template to determine the API's routes and the functions that they invoke. The `Events` property on each function's definition includes the route and method for each path.
@@ -149,7 +150,7 @@ Next, you can use AWS Serverless Application Repository to deploy ready to use A
 
 To learn more about Upstash and its services, check out the following resources:
 
-- [Documentation](https://docs.upstash.com)
+- [Documentation](https://upstash.com/docs)
 - [Website](https://upstash.com)
 - [Blog](https://upstash.com/blog)
 - [Console](https://console.upstash.com)

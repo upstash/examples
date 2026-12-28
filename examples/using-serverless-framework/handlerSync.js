@@ -2,15 +2,15 @@
 
 const Redis = require("ioredis");
 
-if (typeof client === "undefined") {
-  const client = new Redis("redis://:6f9ae50f60db42d587ada7174f2f64d0@eu1-apt-bedbug-32176.upstashdev.com:32176");
-}
+// Created outside the handler so warm invocations reuse the connection
+const client = new Redis(process.env.REDIS_URL);
+client.on("error", (err) => console.error("Redis error", err));
 
-module.exports.hello = (event, context, callback) => {
-  // This will allow us to freeze open connections to a database
-  context.callbackWaitsForEmptyEventLoop = false;
-
-  client.get("foo").then((dat, err) => {
-    callback(null, { response: dat });
-  });
+// The Node.js 24 Lambda runtime no longer supports callback handlers.
+// A handler that is not async has to return a promise.
+module.exports.hello = () => {
+  return client
+    .set("foo", "bar")
+    .then(() => client.get("foo"))
+    .then((response) => ({ response }));
 };

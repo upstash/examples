@@ -1,71 +1,67 @@
 const hdr = require("hdr-histogram-js");
 const Redis = require("ioredis");
-if (typeof client === "undefined") {
-  const client = new Redis(fixUrl(process.env.REDIS_URL));
-}
+
+// Created outside the handlers so warm invocations reuse the connection
+const client = new Redis(process.env.REDIS_URL);
+client.on("error", (err) => console.error("Redis error", err));
+
 const headers = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Credentials": true,
+  "Content-Type": "application/json",
 };
 const SIZE = 10000;
 
 module.exports.get = async (event) => {
-  if (!event.queryStringParameters || !event.queryStringParameters.name) {
+  const name = event.queryStringParameters?.name;
+  if (!name) {
     return {
       statusCode: 400,
-      headers: headers,
+      headers,
       body: JSON.stringify({
         message: "Invalid parameters. Name is needed.",
       }),
     };
   }
-  const name = event.queryStringParameters.name;
-  const data = await client.lrange(name, 0, SIZE);
+  const data = await client.lrange(name, 0, SIZE - 1);
   const histogram = hdr.build();
-  data.forEach((item) => {
-    histogram.recordValue(item);
-  });
+  for (const item of data) {
+    histogram.recordValue(Number(item));
+  }
 
   return {
     statusCode: 200,
+    headers,
     body: JSON.stringify({
-      histogram: histogram,
+      histogram,
     }),
   };
 };
 
 module.exports.record = async (event) => {
-  const body = JSON.parse(event.body);
-  if (!body || !body.name || !body.values) {
+  let body;
+  try {
+    body = JSON.parse(event.body);
+  } catch {
+    body = undefined;
+  }
+  const { name, values } = body ?? {};
+  const valid =
+    name && Array.isArray(values) && values.length > 0 && values.every((value) => Number.isFinite(value) && value >= 0);
+  if (!valid) {
     return {
       statusCode: 400,
-      headers: headers,
+      headers,
       body: JSON.stringify({
-        message: "Invalid parameters. Name and values are needed.",
+        message: "Invalid parameters. Name and an array of non-negative numbers are needed.",
       }),
     };
   }
-  const name = body.name;
-  const values = body.values;
-  await client.lpush(name, values);
+  await client.lpush(name, ...values);
   return {
     statusCode: 200,
+    headers,
     body: JSON.stringify({
       message: "Success",
-      name: name,
+      name,
     }),
   };
 };
-
-function fixUrl(url) {
-  if (!url) {
-    return "";
-  }
-  if (url.startsWith("redis://") && !url.startsWith("redis://:")) {
-    return url.replace("redis://", "redis://:");
-  }
-  if (url.startsWith("rediss://") && !url.startsWith("rediss://:")) {
-    return url.replace("rediss://", "rediss://:");
-  }
-  return url;
-}

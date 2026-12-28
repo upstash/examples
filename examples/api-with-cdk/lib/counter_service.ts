@@ -1,17 +1,28 @@
-import * as core from "@aws-cdk/core";
-import * as apigateway from "@aws-cdk/aws-apigateway";
-import * as lambda from "@aws-cdk/aws-lambda";
+import * as path from "node:path";
+import * as apigateway from "aws-cdk-lib/aws-apigateway";
+import * as lambda from "aws-cdk-lib/aws-lambda";
+import { NodejsFunction } from "aws-cdk-lib/aws-lambda-nodejs";
+import { Construct } from "constructs";
 
-export class CounterService extends core.Construct {
-  constructor(scope: core.Construct, id: string) {
+function requireEnv(name: string): string {
+  const value = process.env[name];
+  if (!value) {
+    throw new Error(`Set ${name} before running cdk`);
+  }
+  return value;
+}
+
+export class CounterService extends Construct {
+  constructor(scope: Construct, id: string) {
     super(scope, id);
 
-    const handler = new lambda.Function(this, "AppHandler", {
-      runtime: lambda.Runtime.NODEJS_10_X,
-      code: lambda.Code.fromAsset("api"),
-      handler: "counter.main",
+    const handler = new NodejsFunction(this, "AppHandler", {
+      runtime: lambda.Runtime.NODEJS_24_X,
+      entry: path.join(__dirname, "../api/counter.ts"),
+      handler: "main",
       environment: {
-        REDIS_URL: "REPLACE_HERE",
+        UPSTASH_REDIS_REST_URL: requireEnv("UPSTASH_REDIS_REST_URL"),
+        UPSTASH_REDIS_REST_TOKEN: requireEnv("UPSTASH_REDIS_REST_TOKEN"),
       },
     });
 
@@ -20,10 +31,6 @@ export class CounterService extends core.Construct {
       description: "This is a basic API.",
     });
 
-    const apiIntegration = new apigateway.LambdaIntegration(handler, {
-      requestTemplates: { "application/json": '{ "statusCode": "200" }' },
-    });
-
-    api.root.addMethod("GET", apiIntegration);
+    api.root.addMethod("GET", new apigateway.LambdaIntegration(handler));
   }
 }

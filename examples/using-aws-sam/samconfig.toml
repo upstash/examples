@@ -2,9 +2,8 @@ version = 0.1
 [default]
 [default.deploy]
 [default.deploy.parameters]
-stack_name = "sam-app"
-s3_bucket = "aws-sam-cli-managed-default-samclisourcebucket-75nedp6eyp55"
-s3_prefix = "sam-app"
-region = "eu-west-1"
+stack_name = "using-aws-sam"
+resolve_s3 = true
+s3_prefix = "using-aws-sam"
 confirm_changeset = true
 capabilities = "CAPABILITY_IAM"
