@@ -1,3 +1,14 @@
+---
+title: URL Shortener on Stripe Projects
+products: ["redis"]
+stack: ["Next.js"]
+use_cases: ["Data Storage", "Ratelimit"]
+languages: ["ts"]
+platforms: ["Vercel"]
+blog_url: "https://upstash.com/blog/ship-full-stack-app-stripe-projects"
+author: "burak-upstash"
+---
+
 # Shorty — URL shortener on Stripe Projects
 
 Companion code for the blog post **[Ship a URL Shortener Without Opening a Dashboard](https://upstash.com/blog/ship-full-stack-app-stripe-projects)**.
