@@ -1,3 +1,13 @@
+---
+title: Ratelimiting in Next.js with @upstash/ratelimit
+products: ["redis"]
+stack: ["Next.js"]
+use_cases: ["Ratelimit"]
+languages: ["ts"]
+platforms: ["Vercel"]
+author: "CahidArda"
+---
+
 # @upstash/ratelimit & @upstash/redis example
 
 This example demonstrates using @upstash/ratelimit with Upstash Redis.
