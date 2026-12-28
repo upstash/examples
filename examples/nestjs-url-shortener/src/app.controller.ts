@@ -1,14 +1,16 @@
-import { Controller, Get, Post, Req } from '@nestjs/common';
-import { AppService } from './app.service';
-import { ConfigService } from '@nestjs/config';
-import { Request } from 'express';
+import {
+  BadRequestException,
+  Controller,
+  Get,
+  Param,
+  Post,
+  Query,
+} from '@nestjs/common';
+import { AppService } from './app.service.js';
 
 @Controller()
 export class AppController {
-  constructor(
-    private readonly appService: AppService,
-    private configService: ConfigService,
-  ) {}
+  constructor(private readonly appService: AppService) {}
 
   @Get()
   getHello(): string {
@@ -16,23 +18,23 @@ export class AppController {
   }
 
   @Post('/shorten')
-  shorterUrl(@Req() req: Request) {
-    const queries = req.query;
-    const { linkToShorten, userId } = queries as unknown as {
-      linkToShorten: string;
-      expire: number;
-      userId: string;
-    };
-    return this.appService.setShortUrlToCache(linkToShorten, null, userId);
+  shorterUrl(
+    @Query('linkToShorten') linkToShorten?: string,
+    @Query('userId') userId?: string,
+  ) {
+    if (!linkToShorten || !userId) {
+      throw new BadRequestException('linkToShorten and userId are required');
+    }
+    return this.appService.setShortUrlToCache(linkToShorten, userId);
   }
 
   @Get('/get-shortened-url/:id')
-  getShortenedUrl(@Req() req: Request) {
-    return this.appService.getShortUrlFromCache(req.params['id']);
+  getShortenedUrl(@Param('id') id: string) {
+    return this.appService.getShortUrlFromCache(id);
   }
 
   @Get('/get-all-shortened-url/:id')
-  getAllShortenedUrl(@Req() req: Request) {
-    return this.appService.getAllShortUrlsFromCacheForUser(req.params['id']);
+  getAllShortenedUrl(@Param('id') id: string) {
+    return this.appService.getAllShortUrlsFromCacheForUser(id);
   }
 }
