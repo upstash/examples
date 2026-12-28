@@ -5,7 +5,7 @@ defmodule RedixDemo.MixProject do
     [
       app: :redix_demo,
       version: "0.1.0",
-      elixir: "~> 1.19",
+      elixir: "~> 1.19 and >= 1.19.3",
       elixirc_paths: elixirc_paths(Mix.env()),
       start_permanent: Mix.env() == :prod,
       aliases: aliases(),

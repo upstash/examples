@@ -24,7 +24,7 @@ See the [tutorial](https://upstash.com/docs/redis/quickstarts/elixir) for detail
 
 ### Run Locally
 
-You need Elixir 1.19 or newer, a Redis database from the [Upstash Console](https://console.upstash.com) and an API key from [WeatherAPI](https://www.weatherapi.com).
+You need Elixir 1.19.3 or newer, a Redis database from the [Upstash Console](https://console.upstash.com) and an API key from [WeatherAPI](https://www.weatherapi.com).
 
 ```bash
 export REDIS_URL=<YOUR_REDIS_URL> # rediss://default:YOUR_TOKEN@YOUR_ENDPOINT.upstash.io:6379
