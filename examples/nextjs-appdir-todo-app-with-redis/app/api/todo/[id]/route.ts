@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 
 export async function PATCH(
   req: Request,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
     const body = await req.json();
@@ -11,30 +11,27 @@ export async function PATCH(
     if (!todo) {
       return new NextResponse("Todo content is required", { status: 400 });
     }
-    if (!params.id) {
-      return new NextResponse("Todo key is required", { status: 400 });
-    }
-    const key = params.id;
+    const { id: key } = await params;
     const newValue = JSON.stringify({ todo, status });
     await redis.hset(databaseName, { [key]: newValue });
     return NextResponse.json({ message: "Updated" });
   } catch (error) {
+    console.error(error);
     return new NextResponse("Internal error", { status: 500 });
   }
 }
 
 export async function DELETE(
   req: Request,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    if (!params.id) {
-      return new NextResponse("Todo Id is required", { status: 403 });
-    }
-    await redis.hdel(databaseName, params.id);
+    const { id } = await params;
+    await redis.hdel(databaseName, id);
 
     return NextResponse.json({ message: "Deleted" });
   } catch (error) {
+    console.error(error);
     return new NextResponse("Internal Error", { status: 500 });
   }
 }

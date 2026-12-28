@@ -19,7 +19,7 @@ const TodoCard: FC<TodoCardProps> = ({ id, value }) => {
         key={id}
         className="flex items-center justify-start max-w-xl text-center"
       >
-        <p className="flex items-center justify-between w-full p-3 border rounded-lg">
+        <div className="flex items-center justify-between w-full p-3 border rounded-lg">
           <div className="w-2/3">
             <h1>{value.todo}</h1>
           </div>
@@ -28,7 +28,7 @@ const TodoCard: FC<TodoCardProps> = ({ id, value }) => {
             <EditTodo id={id} value={value} />
             <DeleteTodo id={id} />
           </div>
-        </p>
+        </div>
       </CardContent>
     </>
   );

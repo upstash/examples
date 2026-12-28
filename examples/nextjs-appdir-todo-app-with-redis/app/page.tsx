@@ -5,6 +5,9 @@ import { AddTodo } from "@/components/todo-form";
 import { Card, CardHeader } from "@/components/ui/card";
 import redis, { databaseName } from "@/lib/redis";
 
+// Read the todos on every request instead of at build time
+export const dynamic = "force-dynamic";
+
 interface TodoData {
   [key: string]: {
     todo: string;
@@ -22,7 +25,7 @@ export default async function Home() {
             <Heading
               title="Todo Application"
               description="Simple Todo application CRUD functionality made with Upstash Redis and Next.js"
-              source="https://github.com"
+              source="https://github.com/upstash/examples/tree/main/examples/nextjs-appdir-todo-app-with-redis"
             />
             <ModeToggle />
           </div>
@@ -38,10 +41,10 @@ export default async function Home() {
     );
   }
   const completedTodos = Object.entries(data).filter(
-    ([key, value]) => value.status
+    ([, value]) => value.status
   );
   const incompleteTodos = Object.entries(data).filter(
-    ([key, value]) => !value.status
+    ([, value]) => !value.status
   );
   return (
     <main className="flex flex-col items-center min-h-screen p-12 md:p-24 md:justify-center">
@@ -49,7 +52,7 @@ export default async function Home() {
         <Heading
           title="Todo Application"
           description="Simple Todo application with CRUD functionality made with Upstash Redis and Next.js"
-          source="https://github.com"
+          source="https://github.com/upstash/examples/tree/main/examples/nextjs-appdir-todo-app-with-redis"
         />
         <ModeToggle />
       </div>

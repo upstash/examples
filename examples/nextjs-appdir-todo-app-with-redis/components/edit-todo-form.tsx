@@ -4,7 +4,6 @@ import { Input } from "@/components/ui/input";
 import { zodResolver } from "@hookform/resolvers/zod";
 import axios from "axios";
 
-import { useState } from "react";
 import { SubmitHandler, useForm } from "react-hook-form";
 import * as z from "zod";
 
@@ -38,9 +37,6 @@ interface EditTodoFormProps {
 }
 
 export const EditTodo: React.FC<EditTodoFormProps> = ({ id, value }) => {
-  const [loading, setLoading] = useState(false);
-  const [isDeleting, setIsDeleting] = useState<boolean>(false);
-
   const router = useRouter();
   const { toast } = useToast();
   const form = useForm<z.infer<typeof formSchema>>({
@@ -55,7 +51,6 @@ export const EditTodo: React.FC<EditTodoFormProps> = ({ id, value }) => {
 
   const onSubmit: SubmitHandler<FormData> = async (values) => {
     try {
-      setLoading(true);
       await axios.patch(`/api/todo/${id}`, values);
       toast({
         title: "Todo Updated",
@@ -89,7 +84,7 @@ export const EditTodo: React.FC<EditTodoFormProps> = ({ id, value }) => {
           <Form {...form}>
             <form
               onSubmit={form.handleSubmit(onSubmit)}
-              className="flex flex-col w-full grid-cols-12 gap-2 px-2 py-4 mt-5 border rounded-lg md:px-4 focus-within:shadow-sm"
+              className="flex flex-col w-full grid-cols-12 gap-2 px-2 py-4 mt-5 border rounded-lg md:px-4 focus-within:shadow-xs"
             >
               <Label htmlFor="todo" className="mt-3 text-left w-fit">
                 Task
@@ -117,7 +112,6 @@ export const EditTodo: React.FC<EditTodoFormProps> = ({ id, value }) => {
                     <FormControl>
                       <Switch
                         checked={field.value}
-                        // @ts-ignore
                         onCheckedChange={handleIsStatusChange}
                       />
                     </FormControl>
