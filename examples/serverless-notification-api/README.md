@@ -10,89 +10,47 @@ author: "enesakar"
 <br />
 <div align="center">
 
-  <h3 align="center"> Serverless Notification API with Redis</h3>
+  <h3 align="center">Serverless Notification API with Redis</h3>
 
   <p align="center">
-    Develop a robust Serverless Notification API with Redis, leveraging advanced data storage and retrieval for efficient real-time notifications at scale.
+    Notify the users of a web app about new versions and announcements, with a serverless function and Redis.
   </p>
 </div>
 
-# Getting Started with Create React App
+The notifications are in a Redis sorted set, `messages`. The score of each one is its version. The browser remembers the last version it has seen, and asks the function in `api/notification.js` for a newer one when the page loads. The function keeps the Redis token on the server.
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+### Getting Started
 
-## Available Scripts
+Requires Node.js 22.13 or newer.
 
-In the project directory, you can run:
+1. Create a Redis database in the [Upstash Console](https://console.upstash.com).
+2. Copy `.env.example` to `.env`, and fill in `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` from the REST API section of the database page. The read-only token is enough.
+3. Install the dependencies and start the development server:
 
-### `yarn start`
+```bash
+npm install
+npm run dev
+```
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in the browser.
+4. Add a notification in the CLI tab of the Upstash Console, and reload the page:
 
-The page will reload if you make edits.\
-You will also see any lint errors in the console.
+```
+ZADD messages 1 "Version 1 is out"
+```
 
-### `yarn test`
+Each notification is shown once. Use a higher score for the next one.
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+`npm run build` creates a production build, and `npm test` runs the tests.
 
-### `yarn build`
+### Deploying
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
-
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
-
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
-
-### `yarn eject`
-
-**Note: this is a one-way operation. Once you `eject`, you can’t go back!**
-
-If you aren’t satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
-
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you’re on your own.
-
-You don’t have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn’t feel obligated to use this feature. However we understand that this tool wouldn’t be useful if you couldn’t customize it when you are ready for it.
-
-## Learn More
-
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
-
-### Code Splitting
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
-
-### Analyzing the Bundle Size
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `yarn build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+The example works on [Vercel](https://vercel.com/docs/frameworks/frontend/vite) without configuration: the page is served as static files, and `api/notification.js` becomes a function. Set the same environment variables in the project. The function uses the standard `Request` and `Response` objects, so it is easy to move to another platform.
 
 ### Learn More
 
 To learn more about Upstash and its services, check out the following resources:
 
-- [Documentation](https://docs.upstash.com)
+- [Documentation](https://upstash.com/docs)
 - [Website](https://upstash.com)
 - [Blog](https://upstash.com/blog)
 - [Console](https://console.upstash.com)
