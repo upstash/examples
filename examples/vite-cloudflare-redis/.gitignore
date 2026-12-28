@@ -1,0 +1,6 @@
+node_modules
+dist
+.cloudflare
+.wrangler
+.dev.vars
+.prod.vars

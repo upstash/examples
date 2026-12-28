@@ -1,0 +1,32 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: Page view counter in Go with Upstash Redis
+
+Parameters:
+  RedisUrl:
+    Type: String
+    NoEcho: true
+    Description: The rediss:// connection string of your Upstash Redis database
+
+Resources:
+  PageViewsFunction:
+    Type: AWS::Serverless::Function
+    Metadata:
+      # Builds the Go module as a binary named bootstrap
+      BuildMethod: go1.x
+    Properties:
+      CodeUri: .
+      Handler: bootstrap
+      Runtime: provided.al2023
+      Architectures: [arm64]
+      MemorySize: 256
+      Timeout: 10
+      Environment:
+        Variables:
+          REDIS_URL: !Ref RedisUrl
+      FunctionUrlConfig:
+        AuthType: NONE
+
+Outputs:
+  FunctionUrl:
+    Value: !GetAtt PageViewsFunctionUrl.FunctionUrl

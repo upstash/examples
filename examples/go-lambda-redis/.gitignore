@@ -1,0 +1,5 @@
+.aws-sam
+samconfig.toml
+/go-lambda-redis
+/bootstrap
+/function.zip
