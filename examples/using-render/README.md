@@ -2,7 +2,7 @@
 title: Using Render and Next.js with Upstash
 products: ["redis"]
 languages: ["js"]
-platforms: ["Vercel"]
+platforms: ["Render"]
 stack: ["Next.js"]
 use_cases: ["State Store"]
 author: "rpxs"
