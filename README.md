@@ -40,7 +40,7 @@ These examples will automatically be featured on our website and will be used in
 We love our contributors! Here's how you can contribute:
 
 - [Open an issue](https://github.com/upstash/examples/issues) if you believe you've encountered a bug.
-- Make a [pull request](https://github.com/upstash/examples/pull) to add new examples/make quality-of-life improvements/fix bugs.
+- Make a [pull request](https://github.com/upstash/examples/pulls) to add new examples/make quality-of-life improvements/fix bugs.
 
 
 ## Adding an example
@@ -49,23 +49,29 @@ You can add a new example by creating a directory inside [/examples](https://git
 
 Please give the directory a descriptive name, it should include the product used and the most relevant tech and/or usecase.
 
-To create an example, you can create an app inside this folder, for example via `npm create-next-app ...` or similar and make the necessary changes to the code.
+To create an example, you can create an app inside this folder, for example via `npx create-next-app@latest`, `npm create vite@latest`, `go mod init` or `cargo new`, and make the necessary changes to the code.
 
 ### README.md
 Please ensure you update the `README.md` with the necessary metadata, an explanation of what it does and instructions on how to run the example.
 
-The metadata needs be in the following format at the very top of the README:
+The metadata needs to be in the following format at the very top of the README:
 ```md
 ---
 title: The name of the example
-products: ["redis", "kafka", "qstash"]
-stack: ["Next.js", "Vercel", "Supabase", "Deno"]
-use_cases: ["Caching", "Ratelimiting"]
+products: ["redis", "qstash"]
+stack: ["Next.js"]
+languages: ["ts"]
+use_cases: ["Caching", "Ratelimit"]
+platforms: ["Vercel"]
 author: "your_github_username"
 ---
 ```
 
-An example for the the README can be found [here](https://github.com/upstash/examples/blob/main/.github/README_TEMPLATE.md)
+`platforms`, `blog_url` and `preview_url` are optional, the other fields are required. The allowed values are listed in [`api/lib/examples.ts`](https://github.com/upstash/examples/blob/main/api/lib/examples.ts). If your example uses a stack, use case or platform that is missing there, add it in the same pull request. For an example that uses Upstash Workflow, set `products` to `["qstash"]`.
+
+To check the metadata, run `pnpm install && pnpm build` in the [`api`](https://github.com/upstash/examples/tree/main/api) directory. It fails and names the file if something is missing or invalid.
+
+A template for the README can be found [here](https://github.com/upstash/examples/blob/main/.github/README_TEMPLATE.md).
 
 
 ### .env
