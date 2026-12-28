@@ -79,6 +79,11 @@ export class ChatRoom extends DurableObject<Env> {
 			console.error("Error handling message:", error);
 		}
 	}
+
+	webSocketClose(socket: WebSocket) {
+		// Complete the closing handshake, so that the client sees a clean close
+		socket.close();
+	}
 }
 
 export default {
