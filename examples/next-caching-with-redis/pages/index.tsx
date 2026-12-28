@@ -1,7 +1,10 @@
 import useSWR from "swr";
 import React from "react";
 
-const fetcher = (url: RequestInfo) => fetch(url).then((res) => res.json());
+const fetcher = (url: string) => fetch(url).then((res) => {
+    if (!res.ok) throw new Error(`Request failed with ${res.status}`);
+    return res.json();
+  });
 
 export default function Home() {
   function refresh(e: React.MouseEvent) {
@@ -9,7 +12,7 @@ export default function Home() {
     window.location.reload();
   }
 
-  const { data, error } = useSWR("api/data", fetcher);
+  const { data, error } = useSWR("/api/data", fetcher);
   if (error) return "An error has occurred.";
   if (!data) return "Loading...";
 
@@ -17,22 +20,22 @@ export default function Home() {
     <main className="text-center">
       <h1 className="text-6xl font-bold">Covid Tracker</h1>
 
-      <p className="mt-4 text-2xl text-gray-500">Top 10 countries with the most cases today</p>
+      <p className="mt-4 text-2xl text-gray-500">Top 10 countries with the most cases</p>
 
       <table className="mt-20 w-full text-left">
         <thead>
           <tr className="border-b-2">
             <th className="py-1 px-2">Country</th>
-            <th className="py-1 px-2 text-right">Today Cases</th>
-            <th className="py-1 px-2 text-right">Today Deaths</th>
+            <th className="py-1 px-2 text-right">Cases</th>
+            <th className="py-1 px-2 text-right">Deaths</th>
           </tr>
         </thead>
         <tbody>
           {data.data.map((item: any) => (
-            <tr className="border-b">
+            <tr key={item.country} className="border-b">
               <td className="py-1 px-2">{item.country}</td>
-              <td className="py-1 px-2 text-right">{item.todayCases}</td>
-              <td className="py-1 px-2 text-right">{item.todayDeaths}</td>
+              <td className="py-1 px-2 text-right">{item.cases.toLocaleString("en-US")}</td>
+              <td className="py-1 px-2 text-right">{item.deaths.toLocaleString("en-US")}</td>
             </tr>
           ))}
         </tbody>

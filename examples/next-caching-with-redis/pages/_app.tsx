@@ -1,9 +1,9 @@
-import "styles/globals.css";
+import "@/styles/globals.css";
 
 import React from "react";
 import type { AppProps } from "next/app";
-import Header from "components/Header";
-import ReadBlogPost from "components/ReadBlogPost";
+import Header from "@/components/Header";
+import ReadBlogPost from "@/components/ReadBlogPost";
 import Head from "next/head";
 
 function MyApp({ Component, pageProps }: AppProps) {
@@ -19,12 +19,12 @@ function MyApp({ Component, pageProps }: AppProps) {
           showRoot: false,
           data: [
             {
-              name: "redis-examples",
-              url: "https://github.com/upstash/redis-examples",
+              name: "examples",
+              url: "https://github.com/upstash/examples",
             },
             {
               name: "next-caching-with-redis",
-              url: "https://github.com/upstash/redis-examples/tree/master/next-caching-with-redis",
+              url: "https://github.com/upstash/examples/tree/main/examples/next-caching-with-redis",
             },
           ],
         }}
@@ -36,7 +36,7 @@ function MyApp({ Component, pageProps }: AppProps) {
           className="text-primary-600"
           target="_blank"
           rel="noopener noreferrer"
-          href="https://blog.upstash.com/nextjs-caching-with-redis"
+          href="https://upstash.com/blog/nextjs-caching-with-redis"
         >
           Speed up your Next.js application using Serverless Redis for caching.
         </a>
