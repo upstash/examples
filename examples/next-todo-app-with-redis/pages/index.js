@@ -1,54 +1,64 @@
 import Todo from "components/todo";
+import Head from "next/head";
 import { useEffect, useState } from "react";
+
+async function request(url, method, body) {
+  const response = await fetch(url, {
+    method,
+    body: body && JSON.stringify(body),
+    headers: { "Content-Type": "application/json" },
+  });
+  if (!response.ok) throw new Error(`Request failed with ${response.status}`);
+  return response;
+}
 
 const Index = () => {
   const [text, setText] = useState("");
-  const [todos, setTodos] = useState([]);
+  const [todos, setTodos] = useState();
+  const [error, setError] = useState(false);
 
-  const inCompleteTodos = todos.filter((todo) => !todo.status);
-  const completedTodos = todos.filter((todo) => todo.status);
-
-  const fetchTodos = async () => {
-    const response = await fetch("/api/todo", { method: "GET" });
-    const data = await response.json();
-    setTodos(data);
+  // Run the change, if there is one, then load the todos again
+  const update = async (...change) => {
+    setError(false);
+    try {
+      if (change.length > 0) await request(...change);
+      const response = await request("/api/todo", "GET");
+      setTodos(await response.json());
+      return true;
+    } catch (error) {
+      console.error(error);
+      setError(true);
+      return false;
+    }
   };
 
   const createTodo = async () => {
-    await fetch("/api/todo", {
-      method: "POST",
-      body: JSON.stringify({ text }),
-      headers: {
-        "Content-Type": "application/json",
-      },
-    });
-    return fetchTodos();
+    if (await update("/api/todo", "POST", { text })) setText("");
   };
-
-  const updateTodo = async (todo) => {
-    await fetch(`/api/todo/${todo.id}`, {
-      method: "PUT",
-      body: JSON.stringify(todo),
-      headers: {
-        "Content-Type": "application/json",
-      },
-    });
-    return fetchTodos();
-  };
-
-  const deleteTodo = async (id) => {
-    await fetch(`/api/todo/${id}`, {
-      method: "DELETE",
-    });
-    return fetchTodos();
-  };
+  const updateTodo = (todo) => update(`/api/todo/${todo.id}`, "PUT", todo);
+  const deleteTodo = (id) => update(`/api/todo/${id}`, "DELETE");
 
   useEffect(() => {
-    fetchTodos();
+    update();
   }, []);
 
+  // Completed todos go last
+  const sortedTodos = todos?.toSorted((a, b) => Number(a.status) - Number(b.status));
+
   return (
-    <main className="container">
+    <main>
+      <Head>
+        <title>Next.js Todo App with Redis</title>
+      </Head>
+
+      <h1>Next.js Todo App with Redis</h1>
+      <p className="muted">
+        The todos are stored in Upstash Redis.{" "}
+        <a href="https://github.com/upstash/examples/tree/main/examples/next-todo-app-with-redis">
+          View source on GitHub
+        </a>
+      </p>
+
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -58,37 +68,28 @@ const Index = () => {
         <input
           type="text"
           name="text"
-          aria-label="Add todo"
-          className="input"
+          aria-label="New todo"
           placeholder="What needs to be done?"
           value={text}
           onChange={(e) => setText(e.target.value)}
+          required
         />
+        <button>Add</button>
       </form>
 
-      <div className="todos">
-        {inCompleteTodos.map((todo) => (
-          <Todo key={todo.id} todo={todo} updateTodo={updateTodo} deleteTodo={deleteTodo} />
-        ))}
-      </div>
-
-      {completedTodos.length > 0 && (
-        <div className="todos todos-done">
-          {completedTodos.map((todo) => (
-            <Todo key={todo.id} todo={todo} updateTodo={updateTodo} deleteTodo={deleteTodo} />
-          ))}
-        </div>
+      {error && (
+        <p role="alert" className="error">
+          The request failed. Please try again.
+        </p>
       )}
 
-      <p className="repo-link">
-        <a
-          target="_blank"
-          href="https://github.com/upstash/examples/tree/main/examples/next-todo-app-with-redis"
-          rel="noreferrer"
-        >
-          View source on GitHub
-        </a>
-      </p>
+      <ul>
+        {sortedTodos?.map((todo) => (
+          <Todo key={todo.id} todo={todo} updateTodo={updateTodo} deleteTodo={deleteTodo} />
+        ))}
+      </ul>
+      {!todos && !error && <p className="muted">Loading...</p>}
+      {todos?.length === 0 && <p className="muted">No todos yet.</p>}
     </main>
   );
 };

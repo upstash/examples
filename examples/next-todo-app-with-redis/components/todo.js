@@ -1,16 +1,18 @@
 export default function Todo({ todo, deleteTodo, updateTodo }) {
   return (
-    <div className="todo">
-      <button className="checkbox" onClick={() => updateTodo({ ...todo, status: !todo.status })}>
-        {todo.status ? "✓" : ""}
-      </button>
+    <li className={todo.status ? "done" : undefined}>
+      <label>
+        <input
+          type="checkbox"
+          checked={todo.status}
+          onChange={() => updateTodo({ ...todo, status: !todo.status })}
+        />
+        <span>{todo.text}</span>
+      </label>
 
-      <span className="text">{todo.text}</span>
-
-      <input type="hidden" name="id" value={todo.id} />
-      <button className="delete" onClick={() => deleteTodo(todo.id)}>
-        ✕
+      <button className="secondary" aria-label={`Delete ${todo.text}`} onClick={() => deleteTodo(todo.id)}>
+        Delete
       </button>
-    </div>
+    </li>
   );
 }

@@ -8,10 +8,7 @@
     "start": "next start"
   },
   "dependencies": {
-    "@emotion/react": "^11.14.0",
-    "@emotion/styled": "^11.14.1",
     "@metamask/detect-provider": "^2.0.0",
-    "@mui/material": "^9.6.0",
     "@upstash/redis": "^1.41.1",
     "next": "16.5.3",
     "react": "19.3.1",

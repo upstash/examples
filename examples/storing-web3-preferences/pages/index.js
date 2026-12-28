@@ -1,134 +1,103 @@
-import styles from "../styles/Home.module.css";
+import Head from "next/head";
+import { useEffect, useState } from "react";
+import detectEthereumProvider from "@metamask/detect-provider";
 
 import Showcase from "../components/sampleComponent";
 
-import detectEthereumProvider from "@metamask/detect-provider";
-import { useState, useEffect } from "react";
-
-import { Button, TextField } from "@mui/material";
-
 export default function Home() {
   const [accountAddress, setAccountAddress] = useState(null);
-
-  const [themePreference, setThemePreference] = useState("light");
-  const [greetingMessage, setGreetingMessage] = useState("Anonymous Person");
-
   const [userSettings, setUserSettings] = useState(null);
+  const [error, setError] = useState("");
 
-  useEffect(() => {
-    checkConnection();
-    getPreferences();
-  }, [accountAddress]);
+  const themePreference = userSettings?.themePreference ?? "light";
+  const greetingMessage = userSettings?.greetingMessage ?? "Anonymous Person";
 
-  async function checkConnection() {
-    const provider = await detectEthereumProvider();
-    if (provider) {
-      provider
-        .request({ method: "eth_accounts" })
-        .then((accounts) => {
-          setAccountAddress(accounts[0]);
-        })
-        .catch(console.log);
-    } else {
-      console.log("Not connected, window.ethereum not found");
+  // eth_accounts returns the account if the user connected before, eth_requestAccounts asks the user
+  async function loadAccount(method) {
+    setError("");
+    const provider = await detectEthereumProvider({ silent: true });
+    if (!provider) return setError("MetaMask was not found. Please install it to connect.");
+
+    try {
+      const [address] = await provider.request({ method });
+      if (!address) return;
+      setUserSettings(await getPreferences(address));
+      setAccountAddress(address);
+    } catch (error) {
+      console.error(error);
+      setError("Could not connect the account.");
     }
   }
 
-  async function connect() {
-    const provider = await detectEthereumProvider();
-    console.log("provider:", provider);
-
-    if (provider) {
-      console.log("Ethereum successfully detected!");
-      provider
-        .request({ method: "eth_requestAccounts" })
-        .then((accounts) => {
-          if (!accountAddress) {
-            setAccountAddress(accounts[0]);
-          }
-        })
-        .catch((err) => console.log(err));
-      // : alert("Please install MetaMask")
-
-      console.log("window.ethereum:", window.ethereum);
-      getPreferences();
-    } else {
-      alert("Please install MetaMask!");
-    }
+  async function getPreferences(address) {
+    const res = await fetch(`/api/${address}`);
+    if (!res.ok) throw new Error(`Request failed with ${res.status}`);
+    const data = await res.json();
+    return data.result;
   }
 
-  async function setPreferences(themePreference, greetingMessage) {
-    if (accountAddress) {
+  async function setPreferences(preferences) {
+    setError("");
+    try {
       const res = await fetch("/api/store", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          accountID: accountAddress,
-          themePreference: themePreference,
-          greetingMessage: greetingMessage,
-        }),
+        body: JSON.stringify({ accountID: accountAddress, themePreference, greetingMessage, ...preferences }),
       });
-      const data = await res.json();
-    } else {
-      alert("No account address detected");
+      if (!res.ok) throw new Error(`Request failed with ${res.status}`);
+      setUserSettings(await getPreferences(accountAddress));
+    } catch (error) {
+      console.error(error);
+      setError("Could not store the preferences.");
     }
   }
 
-  async function getPreferences(e) {
-    if (accountAddress) {
-      console.log("Fetching user preferences...");
-      const res = await fetch(`/api/${accountAddress}`, { method: "GET" });
-      const data = await res.json();
-
-      setUserSettings(data.result);
-      if (data.result) {
-        setThemePreference(data.result.themePreference);
-        setGreetingMessage(data.result.greetingMessage);
-      }
-    } else {
-      console.log("No account connected yet!");
-    }
+  function saveGreeting(e) {
+    e.preventDefault();
+    setPreferences({ greetingMessage: e.target.greeting.value });
+    e.target.reset();
   }
 
-  async function handleDarkMode(e) {
-    console.log("themePreference:", themePreference);
-    const newPreference = themePreference === "light" ? "dark" : "light";
-    setThemePreference(newPreference);
-    await setPreferences(newPreference, greetingMessage);
-    await getPreferences();
-  }
-
-  async function takeGreetingMessage(e) {
-    if (e.key === "Enter") {
-      const message = e.target.value;
-      setGreetingMessage(message);
-      console.log(message);
-      await setPreferences(themePreference, message);
-      await getPreferences();
-      e.target.value = "";
-    }
-  }
+  useEffect(() => {
+    loadAccount("eth_accounts");
+  }, []);
 
   return (
-    <div className={styles.container}>
-      <h2>Web3 Preferences Holder</h2>
-      <Button variant="contained" onClick={connect}>
-        Connect Metamask
-      </Button>
-      <p>Lets you keep user preferences on cross-websites</p>
-      <br />
-      <p>For example, take a greeter message from user.</p>
-      <TextField label="Call me..." variant="outlined" size="small" onKeyDown={takeGreetingMessage} />
-      <br />
-      <br />
+    <main>
+      <Head>
+        <title>Web3 Preferences Holder</title>
+      </Head>
 
-      <Button onClick={handleDarkMode} variant="contained" size="small" style={{ backgroundColor: "#3D3B3B" }}>
-        {" "}
-        Switch Dark Mode{" "}
-      </Button>
+      <h1>Web3 Preferences Holder</h1>
+      <p className="muted">Keeps the preferences of a user across websites, with the wallet address as the key.</p>
 
-      <p>Sample Component/Page:</p>
+      {error && (
+        <p role="alert" className="error">
+          {error}
+        </p>
+      )}
+
+      <div className="card">
+        {accountAddress ? (
+          <>
+            <p className="muted address">Connected as {accountAddress}</p>
+            <form onSubmit={saveGreeting}>
+              <input type="text" name="greeting" aria-label="Call me" placeholder="Call me..." required />
+              <button>Save</button>
+            </form>
+            <button
+              className="secondary"
+              onClick={() => setPreferences({ themePreference: themePreference === "light" ? "dark" : "light" })}
+            >
+              Use the {themePreference === "light" ? "dark" : "light"} theme
+            </button>
+          </>
+        ) : (
+          <button onClick={() => loadAccount("eth_requestAccounts")}>Connect MetaMask</button>
+        )}
+      </div>
+
       <Showcase userSettings={userSettings} />
-    </div>
+    </main>
   );
 }

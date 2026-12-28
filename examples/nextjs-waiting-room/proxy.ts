@@ -44,12 +44,8 @@ function makeid(length: number) {
 }
 
 async function getDefaultResponse(request: NextRequest, userId: string) {
-  // uncomment below to test the function with a static html content
-  const newResponse = new NextResponse(default_html);
-  newResponse.headers.set("content-type", "text/html;charset=UTF-8");
-
-  // const response = await fetch(request)
-  // const newResponse = new Response(response.body, response)
+  // continue to the page
+  const newResponse = NextResponse.next();
 
   const cookies = request.cookies;
   const now = Date.now();
@@ -72,34 +68,28 @@ async function getWaitingRoomResponse() {
   return newResponse;
 }
 
-const waiting_room_html = `
+const waiting_room_html = `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width" />
+<meta http-equiv="refresh" content="30" />
 <title>Waiting Room</title>
-<meta http-equiv='refresh' content='30' />
-
-<style>*{box-sizing:border-box;margin:0;padding:0}body{line-height:1.4;font-size:1rem;font-family:ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif;padding:2rem;display:grid;place-items:center;min-height:100vh}.container{width:100%;max-width:800px}p{margin-top:.5rem}</style>
-
-<div class='container'>
-  <h1>
-    <div>You are now in line.</div>
-    <div>Thanks for your patience.</div>
-  </h1>
-  <p>We are experiencing a high volume of traffic. Please sit tight and we will let you in soon. </p>
-  <p><b>This page will automatically refresh, please do not close your browser.</b></p>
-</div>
-`;
-
-const default_html = `
-<title>Waiting Room Demo</title>
-
-<style>*{box-sizing:border-box;margin:0;padding:0}body{line-height:1.4;font-size:1rem;font-family:ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif;padding:2rem;display:grid;place-items:center;min-height:100vh}.container{width:100%;max-width:800px}p{margin-top:.5rem}</style>
-
-<div class="container">
-  <h1>
-    <div>Waiting Room Demo</div>
-  </h1>
-    <p>
-              Visit this site from a different browser, you will be forwarded to the waiting room when the capacity is full.
-    </p>
-  <p>  Check <a href='https://github.com/upstash/examples/tree/main/examples/nextjs-waiting-room'>this project </a> to set up a waiting room for your website.</p>
-</div>
+<style>
+:root{color-scheme:light dark}
+body{margin:0;background:light-dark(#fafafa,#0a0a0a);color:light-dark(#171717,#f5f5f5);font-family:system-ui,sans-serif;line-height:1.5}
+main{max-width:40rem;margin:0 auto;padding:3rem 1rem}
+h1{margin:0;font-size:1.5rem}
+p{margin:.25rem 0 0;color:light-dark(#525252,#a3a3a3);font-size:.875rem}
+div{margin-top:1.5rem;padding:1.25rem;background:light-dark(#fff,#171717);border:1px solid light-dark(#d4d4d4,#404040);border-radius:6px}
+</style>
+</head>
+<body>
+<main>
+<h1>You are now in line</h1>
+<p>We are experiencing a high volume of traffic. We will let you in soon.</p>
+<div>This page refreshes by itself every 30 seconds. Please do not close your browser.</div>
+</main>
+</body>
+</html>
 `;

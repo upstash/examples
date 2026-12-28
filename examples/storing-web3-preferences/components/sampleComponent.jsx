@@ -1,72 +1,21 @@
-import React from "react";
-import { useState } from "react";
-
-import { ThemeProvider, createTheme } from "@mui/material/styles";
-import { orange, grey } from "@mui/material/colors";
-
-const lightTheme = createTheme({
-  palette: {
-    primary: {
-      main: grey[400],
-    },
-  },
-});
-
-const darkTheme = createTheme({
-  palette: {
-    primary: {
-      main: orange[400],
-    },
-  },
-});
-
-export default function Showcase(parameters) {
-  const userSettings = parameters.userSettings;
-  const [theme, setTheme] = useState("light");
-  const [greetingMessage, setGreetingMessage] = useState("Anonymous Person");
-
-  const items = [];
-  if (userSettings) {
-    for (const key in userSettings) {
-      items.push(
-        <li key={key}>
-          {" "}
-          {key}: {userSettings[key]}{" "}
-        </li>,
-      );
-    }
-
-    if (userSettings["themePreference"] !== theme) {
-      setTheme(userSettings["themePreference"] === "light" ? "light" : "dark");
-    }
-
-    if (!greetingMessage || userSettings["greetingMessage"] !== greetingMessage) {
-      if (userSettings["greetingMessage"]) {
-        setGreetingMessage(userSettings["greetingMessage"]);
-      } else {
-        setGreetingMessage("Anonymous Person");
-      }
-    }
-  }
+// Stands in for any site that reads the stored preferences of a user
+export default function Showcase({ userSettings }) {
+  const theme = userSettings?.themePreference === "dark" ? "dark" : "light";
 
   return (
-    <div>
-      <div
-        style={{
-          padding: 10,
-          margin: 10,
-          backgroundColor: theme === "light" ? "grey" : "orange",
-          border: "solid",
-          borderWidth: "30px",
-          borderColor: theme === "light" ? "#B2B2B2" : "black",
-        }}
-      >
-        <ThemeProvider theme={theme === "light" ? lightTheme : darkTheme}>
-          <h2>Hi, {greetingMessage}!</h2>
-          <p>User and their preferences:</p>
-          {items}
-        </ThemeProvider>
-      </div>
+    <div className={`card sample ${theme}`}>
+      <h2>Hi, {userSettings?.greetingMessage || "Anonymous Person"}!</h2>
+      {userSettings ? (
+        <ul>
+          {Object.entries(userSettings).map(([key, value]) => (
+            <li key={key} className="address">
+              {key}: {value}
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p>No preferences stored yet.</p>
+      )}
     </div>
   );
 }
