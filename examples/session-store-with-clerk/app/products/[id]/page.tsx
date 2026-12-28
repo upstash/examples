@@ -1,114 +1,34 @@
-"use client";
+import { auth } from "@clerk/nextjs/server";
+import { notFound } from "next/navigation";
+import { addItem } from "@/app/actions";
+import { ActionButton } from "@/app/components/notice";
+import { RateItem } from "@/app/components/rating";
+import { ViewItem } from "@/app/components/view-item";
+import { button, card, muted } from "@/app/styles";
+import { getItem } from "@/lib/items";
+import { getRates } from "@/lib/store";
 
-import { useRouter } from "next/navigation";
-import { items } from "@/public/items";
-import { useContext, useEffect } from "react";
-import Image from "next/image";
-import CartContext from "@/app/components/context/CartContext";
-import RateContext from "@/app/components/context/RateContext";
-import CartButton from "@/app/components/cart/cartButton";
-import Cart from "@/app/components/cart/cart";
-import { Rating } from "@mui/material";
-import UserStateContext from "@/app/components/context/UserStateContext";
+export default async function Product({ params }: { params: Promise<{ id: string }> }) {
+  const { userId, redirectToSignIn } = await auth();
+  if (!userId) return redirectToSignIn();
 
-const getItem = (id: string) => {
-  const item = items.find((i) => i.id === parseInt(id));
-  return item;
-};
-
-export default function Product({ params }: { params: { id: string } }) {
-  const { addItem, removeItem, cartItems } = useContext(CartContext);
-  const { itemRates, rateItem } = useContext(RateContext);
-  const item = getItem(params.id);
-
-  const { triggerEvent } = useContext(UserStateContext);
-
-  useEffect(() => {
-    triggerEvent("view-item", parseInt(params.id), undefined);
-  }, []);
-
-  // const { cart } = useContext(CartContext);
-  const itemExists: boolean = cartItems?.hasOwnProperty(params.id);
-
-  if (!item) {
-    <Cart />;
-    return <div>Item not found!</div>;
-  }
+  const item = getItem(Number((await params).id));
+  if (!item) notFound();
+  const getRate = await getRates();
 
   return (
-    <div className="container max-w-screen-xl mx-auto px-4 bg-white py-10">
-      <div className="grid mb-10 justify-end">
-        <Cart />
+    <article className={`space-y-4 ${card}`}>
+      <ViewItem id={item.id} />
+      <header>
+        <h1 className="text-2xl font-semibold">{item.title}</h1>
+        <p className={muted}>{item.company}</p>
+      </header>
+      <p>{item.description}</p>
+      <RateItem id={item.id} rate={getRate(item.id)} />
+      <div className="flex items-center justify-between">
+        ${item.price.toFixed(2)}
+        <ActionButton action={addItem.bind(null, item.id)} className={button}>Add to cart</ActionButton>
       </div>
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-8 mb-5">
-        <aside>
-          <div className="border border-gray-200 shadow-sm p-3 text-center rounded mb-5">
-            <Image
-              className="object-cover inline-block"
-              src={item?.image}
-              alt="Product title"
-              width="340"
-              height="340"
-            />
-          </div>
-        </aside>
-        <main>
-          <h2 className="font-semibold text-2xl mb-4">{item.title}</h2>
-
-          <p className="mb-4 font-semibold text-xl">${item.price}</p>
-
-          <p className="mb-20 text-gray-500 ">{item.description}</p>
-          <RatingComponent
-            rateValue={parseInt(itemRates[parseInt(params.id) - 1])}
-            id={params.id}
-            rateItem={rateItem}
-          />
-          <div className="flex flex-wrap gap-2 mb-5">
-            <CartButton
-              id={parseInt(params.id)}
-              addItem={addItem}
-              removeItem={removeItem}
-              cartItems={cartItems}
-            />
-          </div>
-
-          <ul className="mb-5">
-            <li className="mb-1">
-              {" "}
-              <b className="font-medium w-36 inline-block">Seller / Brand:</b>
-              <span className="text-gray-500">{item.company}</span>
-            </li>
-          </ul>
-        </main>
-      </div>
-
-      {/* <NewReview /> */}
-      <hr />
-    </div>
+    </article>
   );
 }
-
-const RatingComponent = ({
-  rateValue,
-  id,
-  rateItem,
-}: // rateItem,
-{
-  rateValue: number;
-  id: string;
-  rateItem: (id: string, rate: string) => {};
-}) => {
-  return (
-    <div className="mb-3">
-      <Rating
-        name="simple-controlled"
-        value={rateValue}
-        onChange={async (event, newValue) => {
-          if (!newValue) return;
-
-          rateItem(id, newValue.toString());
-        }}
-      />
-    </div>
-  );
-};
