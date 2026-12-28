@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
-import type { Healthcheck, Ping } from "../libs/healthcheck";
+import type { Ping } from "../libs/healthcheck";
 import { schedules } from "../libs/schedules";
 import { button, card, input, muted, secondaryButton } from "../styles";
 import { Chart } from "./Chart";
@@ -14,7 +14,7 @@ async function api<T>(path: string, init?: RequestInit): Promise<T> {
   return data;
 }
 
-export function Dashboard({ healthcheck }: { healthcheck: Healthcheck | null }) {
+export function Dashboard({ healthcheck }: { healthcheck: { url: string; schedule: string } | null }) {
   const router = useRouter();
   const [pings, setPings] = useState<Ping[]>([]);
   const [pending, setPending] = useState(false);
@@ -56,7 +56,12 @@ export function Dashboard({ healthcheck }: { healthcheck: Healthcheck | null }) 
 
   return (
     <>
-      <form action={saveSchedule} key={url} className={`flex flex-col gap-3 sm:flex-row sm:items-end ${card}`}>
+      <form
+        key={url}
+        // Not a form action: React resets the inputs after an action, also when it failed
+        onSubmit={(event) => { event.preventDefault(); saveSchedule(new FormData(event.currentTarget)); }}
+        className={`flex flex-col gap-3 sm:flex-row sm:items-end ${card}`}
+      >
         <label className="flex-1 space-y-1 text-sm">
           <span>URL</span>
           <input name="url" type="url" required defaultValue={url} placeholder="https://example.com" className={input} />

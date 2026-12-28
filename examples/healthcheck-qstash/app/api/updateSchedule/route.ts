@@ -16,7 +16,7 @@ export async function POST(request: Request) {
   if (!sessionToken) return NextResponse.json({ error: "No session" }, { status: 401 });
 
   const { url, schedule } = await request.json();
-  if (!isHttpUrl(url) || !(schedule in schedules)) {
+  if (!isHttpUrl(url) || !Object.hasOwn(schedules, schedule)) {
     return NextResponse.json({ error: "Enter an http(s) URL and pick a schedule" }, { status: 400 });
   }
 
@@ -33,7 +33,7 @@ export async function POST(request: Request) {
   });
   await redis.hset(sessionKey(sessionToken), { url, schedule, scheduleId });
 
-  return NextResponse.json({ scheduleId });
+  return NextResponse.json({ message: "Saved" });
 }
 
 export async function DELETE() {

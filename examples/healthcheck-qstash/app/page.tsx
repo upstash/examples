@@ -14,7 +14,8 @@ export default async function Home() {
           QStash calls this app on a schedule. Every call pings your URL and stores the latency in Upstash Redis.
         </p>
       </header>
-      <Dashboard healthcheck={healthcheck} />
+      {/* The schedule id contains the session token, so it stays on the server */}
+      <Dashboard healthcheck={healthcheck && { url: healthcheck.url, schedule: healthcheck.schedule }} />
       <p className={muted}>
         <a
           className="underline"
