@@ -5,8 +5,6 @@ languages: ["ts"]
 stack: ["Next.js"]
 platforms: ["Vercel"]
 use_cases: ["Task Scheduling", "State Store"]
-preview_url: https://healthcheck.upstash.app
-deploy_to_vercel_url: "https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fupstash%2Fhealthcheck-example&env=QSTASH_CURRENT_SIGNING_KEY,QSTASH_NEXT_SIGNING_KEY,NEXT_PUBLIC_UPSTASH_REDIS_REST_URL,NEXT_PUBLIC_UPSTASH_REDIS_REST_TOKEN,QSTASH_REST_TOKEN,APP_URL"
 author: "fahreddinozcan"
 ---
 
