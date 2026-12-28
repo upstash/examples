@@ -11,17 +11,17 @@ export const mailSubjects = {
   "forgot-items-in-cart": "Come back!",
 };
 export type MailType = keyof typeof mailSubjects;
-export type MailBody = { mailType: MailType; userId: string; itemIds?: number[] };
+export type MailBody = { mailType: MailType; userId: string };
 
 /** Holds the QStash message id of the scheduled mail. */
 export const mailKey = (mailType: MailType, userId: string) => `mail:${mailType}:${userId}`;
-/** The set of items that the "item-interest" and "items-to-rate" mails are about. */
+/** The set of items that the mail is about. The "forgot-items-in-cart" mail reads the cart instead. */
 export const mailItemsKey = (mailType: MailType, userId: string) => `${mailType}:${userId}`;
 
 const delay = (process.env.MAIL_DELAY || "1d") as `${bigint}d`;
 
 /** Schedules the mail, unless the same mail is already scheduled for the user. */
-export async function scheduleMail(mailType: MailType, userId: string, itemIds?: number[]) {
+export async function scheduleMail(mailType: MailType, userId: string) {
   const key = mailKey(mailType, userId);
   const isNew = await redis.set(key, "pending", { nx: true, ex: 60 });
   if (!isNew) return;
@@ -29,7 +29,7 @@ export async function scheduleMail(mailType: MailType, userId: string, itemIds?:
   const { messageId } = await qstash.publishJSON({
     url: `${process.env.APP_URL}/api/send`,
     delay,
-    body: { mailType, userId, itemIds } satisfies MailBody,
+    body: { mailType, userId } satisfies MailBody,
   });
   await redis.set(key, messageId, { ex: 7 * 24 * 60 * 60 });
 }

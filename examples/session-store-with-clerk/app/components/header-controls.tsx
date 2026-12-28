@@ -29,8 +29,8 @@ export function SignOutButton() {
     <ActionButton
       className="underline"
       action={async () => {
-        // First, while the session is still valid
-        await beforeSignOut();
+        // First, while the session is still valid. Sign out even if this fails.
+        await beforeSignOut().catch(console.error);
         await signOut({ redirectUrl: "/" });
       }}
     >

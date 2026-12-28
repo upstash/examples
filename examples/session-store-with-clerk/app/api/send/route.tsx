@@ -8,9 +8,9 @@ import { mailItemsKey, mailKey, mailSubjects, type MailBody } from "@/lib/mails"
 import { redis } from "@/lib/redis";
 import { getCart } from "@/lib/store";
 
-async function getMailItems({ mailType, userId, itemIds }: MailBody): Promise<Item[]> {
+async function getMailItems({ mailType, userId }: MailBody): Promise<Item[]> {
   if (mailType === "forgot-items-in-cart") return getCart(userId);
-  const ids = itemIds ?? (await redis.smembers<number[]>(mailItemsKey(mailType, userId)));
+  const ids = await redis.smembers<number[]>(mailItemsKey(mailType, userId));
   return ids.map((id) => getItem(Number(id))).filter((item) => item !== undefined);
 }
 

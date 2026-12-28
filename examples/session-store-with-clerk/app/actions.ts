@@ -83,9 +83,10 @@ export async function checkout(): Result {
   await resetCart();
   if (!(await getReceiveEmails(userId))) return "Thank you for your order.";
 
-  await redis.sadd(mailItemsKey("items-to-rate", userId), firstId, ...otherIds);
-  await scheduleMail("shipment", userId, itemIds);
-  await scheduleMail("items-to-rate", userId);
+  for (const mailType of ["shipment", "items-to-rate"] as const) {
+    await redis.sadd(mailItemsKey(mailType, userId), firstId, ...otherIds);
+    await scheduleMail(mailType, userId);
+  }
   return "Thank you for your order. You get an email when it ships, and one to rate the items.";
 }
 
@@ -109,8 +110,8 @@ export async function setReceiveEmails(receive: boolean): Result {
     await redis.set(receiveEmailsKey(userId), 1);
   } else {
     await redis.del(receiveEmailsKey(userId));
-    await redis.del(mailItemsKey("item-interest", userId), mailItemsKey("items-to-rate", userId));
     for (const mailType of ["item-interest", "shipment", "items-to-rate", "forgot-items-in-cart"] as const) {
+      await redis.del(mailItemsKey(mailType, userId));
       await cancelMail(mailType, userId);
     }
   }
