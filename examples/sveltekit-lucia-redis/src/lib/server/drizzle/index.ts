@@ -1,13 +1,7 @@
-import { drizzle } from "drizzle-orm/planetscale-serverless";
-import * as schema from './schema';
-import { ps } from '$lib/server/planetscale';
+import { client } from '#lib/server/planetscale/index.ts';
+import { drizzle } from 'drizzle-orm/planetscale-serverless';
+import * as schema from './schema.ts';
 
-const db = drizzle(ps, {
-    schema,
-    logger: import.meta.env.DEV
-},);
+const db = drizzle({ client, schema, logger: import.meta.env.DEV });
 
-export {
-    db,
-    schema
-}
+export { db, schema };

@@ -1,9 +1,8 @@
 node_modules
 
-/.cache
+/.cloudflare
+/.react-router
+/.wrangler
 /build
-/dist
-/public/build
-/.mf
 
 .env

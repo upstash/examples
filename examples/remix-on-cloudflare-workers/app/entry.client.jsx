@@ -1,4 +1,7 @@
-import { hydrate } from "react-dom";
-import { RemixBrowser } from "remix";
+import { startTransition } from "react";
+import { hydrateRoot } from "react-dom/client";
+import { HydratedRouter } from "react-router/dom";
 
-hydrate(<RemixBrowser />, document);
+startTransition(() => {
+  hydrateRoot(document, <HydratedRouter />);
+});

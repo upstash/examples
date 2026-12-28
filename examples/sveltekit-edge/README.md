@@ -1,7 +1,7 @@
 ---
 title: Guest book with Sveltekit Edge
 products: ["redis"]
-stack: ["Sveltekit"]
+stack: ["SvelteKit"]
 platforms: ["Vercel"]
 languages: ['ts']
 use_cases: ["State Store"]
@@ -11,51 +11,42 @@ author: "geoffrich"
 <br />
 <div align="center">
 
-  <h3 align="center"> Guest book with Sveltekit Edge</h3>
+  <h3 align="center">Guest book with SvelteKit</h3>
 
   <p align="center">
-   Build a guest book using SvelteKit and Upstash Redis, with deployment to Vercel Edge Functions.
+    Build a guest book using SvelteKit and Upstash Redis, and deploy it to Vercel.
   </p>
 </div>
 
-
-Demo for a blog post about building a guest book with SvelteKit and Upstash Redis and deployed to Vercel Edge Functions.
-
-To run locally, you will need to create an Upstash instance and put the required keys in a `.env` file. See `sample.env` for an example. You can find the required values in the "REST API" section of your database settings in the Upstash console.
+Visitors sign the guest book with one click. Their city and country come from the headers that Vercel adds to each request, and are counted in Redis. Locally, a made-up location is used.
 
 [Live demo](https://sveltekit-edge-guestbook.vercel.app/)
 
-## Developing
+> This example was written for Vercel Edge Functions. SvelteKit's Vercel adapter no longer supports the edge runtime, so it now runs on Vercel Functions with the Node.js runtime. The code that reads and writes Redis is the same.
 
-Once you've created a project and installed dependencies with `npm install` (or `pnpm install` or `yarn`), start a development server:
+### Developing
+
+Requires Node.js 22.17 or newer.
+
+1. Create a Redis database in the [Upstash Console](https://console.upstash.com).
+2. Copy `.env.example` to `.env`, and fill in `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` from the REST API section of the database page.
+3. Install the dependencies and start the development server:
 
 ```bash
+npm install
 npm run dev
-
-# or start the server and open the app in a new browser tab
-npm run dev -- --open
 ```
 
-## Building
+### Deploying
 
-To create a production version of your app:
-
-```bash
-npm run build
-```
-
-You can preview the production build with `npm run preview`.
-
-> To deploy your app, you may need to install an [adapter](https://kit.svelte.dev/docs/adapters) for your target environment.
-
+`npm run build` creates a production build, and `npm run preview` serves it locally. The example uses [`adapter-auto`](https://svelte.dev/docs/kit/adapter-auto), which picks the right adapter on Vercel, Netlify and Cloudflare. Set the same environment variables on the platform.
 
 ### Learn More
 
 To learn more about Upstash and its services, check out the following resources:
 
-- [Documentation](https://docs.upstash.com)
+- [Documentation](https://upstash.com/docs)
 - [Website](https://upstash.com)
 - [Blog](https://upstash.com/blog)
 - [Console](https://console.upstash.com)
 - [Discord](https://upstash.com/discord)
-

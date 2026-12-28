@@ -1,22 +1,14 @@
-import { auth } from '$lib/server';
+import { deleteSessionCookie } from '#lib/server/auth/cookie.ts';
+import { invalidateSession } from '#lib/server/auth/session.ts';
 import type { RequestHandler } from './$types';
 
-export const POST: RequestHandler = async ({ locals }) => {
-    const session = await locals.auth.validate();
+export const POST: RequestHandler = async ({ cookies, locals }) => {
+	if (!locals.sessionId) {
+		return new Response(null, { status: 400 });
+	}
 
-    if (!session) {
-        return new Response(null, {
-            status: 400
-        });
-    }
+	await invalidateSession(locals.sessionId);
+	deleteSessionCookie(cookies);
 
-    // Invalidate session or alternatively, you can delete all sessions: await auth.invalidateAllUserSessions(session.userId);
-    await auth.invalidateSession(session.sessionId);
-
-    // Remove the cookie.
-    locals.auth.setSession(null);
-
-    return new Response(null, {
-        status: 200
-    });
+	return new Response(null, { status: 200 });
 };

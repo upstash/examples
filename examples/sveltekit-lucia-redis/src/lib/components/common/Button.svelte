@@ -1,4 +1,4 @@
-<script lang="ts" context="module">
+<script lang="ts" module>
 	import { cva } from 'class-variance-authority';
 
 	export const buttonVariants = cva(
@@ -21,24 +21,15 @@
 </script>
 
 <script lang="ts">
-	import { cn } from '$lib/utils/cn';
+	import { cn } from '#lib/utils/cn.ts';
 	import type { VariantProps } from 'class-variance-authority';
+	import type { HTMLButtonAttributes } from 'svelte/elements';
 
-	let className: string | undefined = undefined;
-	export { className as class };
-	export let variant: VariantProps<typeof buttonVariants>['variant'] = 'default';
-	export let size: VariantProps<typeof buttonVariants>['size'] = 'default';
+	type Props = HTMLButtonAttributes & VariantProps<typeof buttonVariants>;
+
+	let { class: className, variant, size, children, ...rest }: Props = $props();
 </script>
 
-<button
-	class={cn(buttonVariants({ variant, size, className }))}
-	{...$$restProps}
-	on:click
-	on:change
-	on:keydown
-	on:keyup
-	on:mouseenter
-	on:mouseleave
->
-	<slot />
+<button class={cn(buttonVariants({ variant, size }), className)} {...rest}>
+	{@render children?.()}
 </button>

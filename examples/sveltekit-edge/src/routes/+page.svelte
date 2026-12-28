@@ -1,31 +1,28 @@
 <script lang="ts">
-	import type { PageData, ActionData } from './$types';
+	import type { PageProps } from './$types';
 	import { slide } from 'svelte/transition';
 	import { enhance } from '$app/forms';
 
-	export let data: PageData;
-	export let form: ActionData;
+	let { data, form }: PageProps = $props();
 
-	let signed = false;
-
-	$: ({ visited, current_city } = data);
-	$: cities = visited.map((v) => v.city.split(', '));
-	$: countries = [...new Set(cities.map((c) => c[1]))].sort();
+	let { visited, current_city } = $derived(data);
+	let cities = $derived(visited.map((v) => v.city.split(', ')));
+	let countries = $derived([...new Set(cities.map((c) => c[1]))].sort());
 </script>
 
 <svelte:head>
-	<title>Todos</title>
+	<title>SvelteKit Edge Guest Book</title>
 </svelte:head>
 
 <h1>SvelteKit Edge Guest Book</h1>
 
-{#if signed}
+{#if form?.signed}
 	<p>Thanks for signing the guest book!</p>
 {:else}
 	<p>
 		We see you're from {current_city}. Would you like to sign the guest book?
 	</p>
-	<form action="/" method="post" use:enhance>
+	<form action="/" method="post" {@attach enhance()}>
 		<button>I was here</button>
 	</form>
 {/if}

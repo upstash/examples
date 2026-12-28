@@ -1,4 +1,4 @@
-import { middleware } from '../trpc';
+import { middleware } from '../trpc.ts';
 
 const perfMiddleware = middleware(async ({ path, type, next }) => {
 	const start = Date.now();

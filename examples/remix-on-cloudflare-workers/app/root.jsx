@@ -1,10 +1,5 @@
-import { Links, LiveReload, Meta, Outlet, Scripts, ScrollRestoration } from "remix";
-
-export function meta() {
-  return {
-    title: "Record speeds with Remix on Cloudflare and Upstash Redis",
-  };
-}
+import { Links, Meta, Outlet, Scripts, ScrollRestoration } from "react-router";
+import "./app.css";
 
 export default function App() {
   return (
@@ -12,6 +7,7 @@ export default function App() {
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width,initial-scale=1" />
+        <title>Record speeds with Remix on Cloudflare and Upstash Redis</title>
         <Meta />
         <Links />
       </head>
@@ -19,7 +15,6 @@ export default function App() {
         <Outlet />
         <ScrollRestoration />
         <Scripts />
-        <LiveReload />
       </body>
     </html>
   );

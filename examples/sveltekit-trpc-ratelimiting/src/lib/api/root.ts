@@ -1,5 +1,5 @@
-import { publicViewerRouter } from './routes/_router';
-import { mergeRouters, router } from './trpc';
+import { publicViewerRouter } from './routes/_router.ts';
+import { mergeRouters, router } from './trpc.ts';
 
 /**
  * This is the primary router for your server.
@@ -10,9 +10,9 @@ export const appRouter = mergeRouters(
 	// More room for private routes here.
 	router({
 		// Prefixes public routes with `/public`
-		public: publicViewerRouter,
+		public: publicViewerRouter
 	})
-)
+);
 
 // export type definition of API
 export type AppRouter = typeof appRouter;

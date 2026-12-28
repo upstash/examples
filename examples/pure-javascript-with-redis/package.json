@@ -1,0 +1,11 @@
+{
+  "name": "pure-javascript-with-redis",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node --env-file=.env server.js"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

@@ -1,48 +1,46 @@
 ---
 title: Sveltekit Todo App
 products: ["redis"]
-stack: ["Sveltekit"]
+stack: ["SvelteKit"]
 platforms: ["Vercel"]
 languages: ['ts']
 use_cases: ["State Store", "Session Management"]
 author: "geoffrich"
 ---
 
-# create-svelte
+<br />
+<div align="center">
 
-Everything you need to build a Svelte project, powered by [`create-svelte`](https://github.com/sveltejs/kit/tree/master/packages/create-svelte).
+  <h3 align="center">SvelteKit Todo App with Redis</h3>
 
-## Creating a project
+  <p align="center">
+    A todo app with SvelteKit form actions. The todos are stored in an Upstash Redis hash.
+  </p>
+</div>
 
-If you're seeing this, you've probably already done this step. Congrats!
+### Developing
 
-```bash
-# create a new project in the current directory
-npm create svelte@latest
+Requires Node.js 22.17 or newer.
 
-# create a new project in my-app
-npm create svelte@latest my-app
-```
-
-## Developing
-
-Once you've created a project and installed dependencies with `npm install` (or `pnpm install` or `yarn`), start a development server:
+1. Create a Redis database in the [Upstash Console](https://console.upstash.com).
+2. Copy `.env.example` to `.env`, and fill in `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` from the REST API section of the database page.
+3. Install the dependencies and start the development server:
 
 ```bash
+npm install
 npm run dev
-
-# or start the server and open the app in a new browser tab
-npm run dev -- --open
 ```
 
-## Building
+### Deploying
 
-To create a production version of your app:
+`npm run build` creates a production build, and `npm run preview` serves it locally. The example uses [`adapter-auto`](https://svelte.dev/docs/kit/adapter-auto), which picks the right adapter on Vercel, Netlify and Cloudflare. Set the same environment variables on the platform.
 
-```bash
-npm run build
-```
+### Learn More
 
-You can preview the production build with `npm run preview`.
+To learn more about Upstash and its services, check out the following resources:
 
-> To deploy your app, you may need to install an [adapter](https://kit.svelte.dev/docs/adapters) for your target environment.
+- [Documentation](https://upstash.com/docs)
+- [Website](https://upstash.com)
+- [Blog](https://upstash.com/blog)
+- [Console](https://console.upstash.com)
+- [Discord](https://upstash.com/discord)

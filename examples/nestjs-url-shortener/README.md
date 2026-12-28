@@ -11,24 +11,40 @@ author: "ogzhanolguncu"
 
 A simple URL shortener implemented in NestJS using Upstash Redis.
 
-## Overview
-
-This repo guides you through the process of building a URL shortener with NestJS and utilizing Upstash Redis for efficient storage and retrieval.
-
 ## Features
 
-- **Shorten URL**: POST requests to `/shorten` with the original URL to get a shortened version.
-- **Retrieve Shortened URL**: GET requests to `/get-shortened-url/:id` to retrieve the original URL associated with the provided ID.
-- **Retrieve All Shortened URLs**: GET requests to `/get-all-shortened-url/:id` to retrieve all URLs associated with a specific ID.
+- **Shorten URL**: `POST /shorten?linkToShorten=<url>&userId=<id>` stores the URL for 8 hours, and returns its ID.
+- **Retrieve Shortened URL**: `GET /get-shortened-url/:id` returns the original URL of an ID.
+- **Retrieve All Shortened URLs**: `GET /get-all-shortened-url/:id` returns all URLs of a user ID.
 
+## Run it
 
-See the <a href="https://upstash.com/blog/nestjs-redis-url-shortener">tutorial</a> for details.
+Requires Node.js 22.12 or newer.
+
+1. Create a Redis database in the [Upstash Console](https://console.upstash.com).
+2. Copy `.env.example` to `.env`, and fill in `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` from the REST API section of the database page.
+3. Install the dependencies and start the server:
+
+```bash
+npm install
+npm run start:dev
+```
+
+4. Send a request:
+
+```bash
+curl -X POST "http://localhost:3000/shorten?linkToShorten=https://upstash.com&userId=1"
+```
+
+`npm test` and `npm run test:e2e` run the tests. They don't need a database.
+
+See the [tutorial](https://upstash.com/blog/nestjs-redis-url-shortener) for details.
 
 ### Learn More
 
 To learn more about Upstash and its services, check out the following resources:
 
-- [Documentation](https://docs.upstash.com)
+- [Documentation](https://upstash.com/docs)
 - [Website](https://upstash.com)
 - [Blog](https://upstash.com/blog)
 - [Console](https://console.upstash.com)

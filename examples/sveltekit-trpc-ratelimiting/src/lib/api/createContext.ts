@@ -26,8 +26,18 @@ export async function createContextInner(opts: CreateInnerContextOptions) {
  * Creates context for an incoming request
  * @link https://trpc.io/docs/context
  */
-export async function createContext({ request, isDataRequest, getClientAddress, setHeaders }: RequestEvent) {
-	const contextInner = await createContextInner({ request, isDataRequest, getClientAddress, setHeaders });
+export async function createContext({
+	request,
+	isDataRequest,
+	getClientAddress,
+	setHeaders
+}: RequestEvent) {
+	const contextInner = await createContextInner({
+		request,
+		isDataRequest,
+		getClientAddress,
+		setHeaders
+	});
 
 	return {
 		...contextInner

@@ -1,29 +1,19 @@
-import type { AuthRequest, Session, User } from 'lucia';
-import type { Auth as LuciaAuth } from '$lib/server/auth';
+import type { SessionUser } from '#lib/server/auth/session.ts';
 
+// See https://svelte.dev/docs/kit/types#app.d.ts
+// for information about these interfaces
 declare global {
 	namespace App {
 		// interface Error {}
 		interface Locals {
-			auth: AuthRequest
-			session: Session | null
+			sessionId: string | null;
+			user: SessionUser | null;
 		}
 		interface PageData {
-			user?: User
+			user: SessionUser | null;
 		}
 		// interface Platform {}
 	}
 }
 
-/// <reference types="lucia" />
-declare global {
-	namespace Lucia {
-		type Auth = LuciaAuth;
-		type DatabaseUserAttributes = {
-			email: string;
-		};
-		type DatabaseSessionAttributes = {};
-	}
-}
-
-export { };
+export {};

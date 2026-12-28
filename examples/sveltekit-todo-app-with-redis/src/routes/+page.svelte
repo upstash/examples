@@ -1,39 +1,46 @@
 <script lang="ts">
-	import type { PageData } from './$types';
+	import type { PageProps } from './$types';
 	import '../app.css';
-	import type { Todo } from '$lib/types';
 
 	import TodoItem from '../components/Todo.svelte';
 
-	export let data: PageData;
+	let { data }: PageProps = $props();
 
-	$: ({ todos } = data);
-
-	$: uncheckedTodos = todos ? todos.filter((todo) => !todo.status) : [];
-	$: checkedTodos = todos ? todos.filter((todo) => todo.status) : [];
+	let uncheckedTodos = $derived(data.todos.filter((todo) => !todo.status));
+	let checkedTodos = $derived(data.todos.filter((todo) => todo.status));
 </script>
 
 <svelte:head>
 	<title>Todos</title>
 </svelte:head>
 
-<main class="container">
-	<form class="new" action="?/new" method="post">
+<main>
+	<h1>Todos</h1>
+	<p class="description">A todo list built with SvelteKit, and stored in Upstash Redis.</p>
+
+	<form action="?/new" method="post">
 		<input
 			type="text"
 			name="text"
 			autofocus
 			aria-label="Add todo"
-			class="input"
 			placeholder="What needs to be done?"
+			required
 		/>
+		<button>Add</button>
 	</form>
 
-	<div class="todos">
-		{#each uncheckedTodos as todo (todo.id)}
-			<TodoItem {todo} />
-		{/each}
-	</div>
+	{#if !data.todos.length}
+		<p class="empty">No todos yet. Add the first one above.</p>
+	{/if}
+
+	{#if uncheckedTodos.length}
+		<div class="todos">
+			{#each uncheckedTodos as todo (todo.id)}
+				<TodoItem {todo} />
+			{/each}
+		</div>
+	{/if}
 
 	{#if checkedTodos.length}
 		<div class="todos todos-done">
@@ -43,29 +50,12 @@
 		</div>
 	{/if}
 
-	<p class="repo-link">
+	<p class="source">
 		<a
 			target="_blank"
-			href="https://github.com/upstash/redis-examples/tree/master/svelte-kit-todo-app-with-redis"
+			href="https://github.com/upstash/examples/tree/main/examples/sveltekit-todo-app-with-redis"
 		>
 			View source on GitHub
 		</a>
 	</p>
 </main>
-
-<style>
-	.repo-link {
-		margin-top: 2rem;
-		text-align: center;
-	}
-
-	.todos {
-		margin-top: 1.5rem;
-	}
-
-	.todos.todos-done {
-		background-color: var(--gray-100);
-		color: var(--gray-500);
-		border-radius: var(--rounded-md);
-	}
-</style>

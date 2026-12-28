@@ -1,3 +1,3 @@
-import type { AppRouter } from "$lib/api/root";
+import type { RouterOutputs } from '#lib/api/api.ts';
 
-export type Cat = AppRouter['public']['cat']['getMany']['_def']['_output_out'][number];
+export type Cat = RouterOutputs['public']['cat']['getMany'][number];

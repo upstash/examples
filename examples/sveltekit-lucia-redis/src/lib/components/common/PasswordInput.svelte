@@ -1,45 +1,26 @@
 <script lang="ts">
-	import { Input } from '$lib/components/common';
-	import { Eye, EyeOff } from 'lucide-svelte';
+	import { Eye, EyeOff } from '@lucide/svelte';
+	import type { HTMLInputAttributes } from 'svelte/elements';
+	import Input from './Input.svelte';
 
-	let passwordRevealed = false;
-	let passwordInput: HTMLInputElement | null = null;
-	export let name: string;
-	export let placeholder: string;
-	export let value: string | undefined = undefined;
+	let props: HTMLInputAttributes = $props();
 
-	function handleReveal() {
-		passwordRevealed = !passwordRevealed;
-
-		if (passwordInput) {
-			passwordInput.setAttribute('type', passwordRevealed ? 'text' : 'password');
-		}
-	}
+	let revealed = $state(false);
 </script>
 
 <div class="relative">
 	<button
-		on:click={handleReveal}
+		onclick={() => (revealed = !revealed)}
 		type="button"
-		class="text-white absolute top-1/2 border-r border-white/20 px-2.5 h-full left-0 transform -translate-y-1/2"
+		aria-label={revealed ? 'Hide password' : 'Show password'}
+		class="absolute top-0 left-0 h-full border-r border-white/20 px-2.5 text-gray-400"
 	>
-		{#if passwordRevealed}
-			<Eye class="w-4 h-4 text-gray-500 dark:text-gray-400" />
+		{#if revealed}
+			<Eye class="h-4 w-4" />
 		{:else}
-			<EyeOff class="w-4 h-4 text-gray-500 dark:text-gray-400" />
+			<EyeOff class="h-4 w-4" />
 		{/if}
 	</button>
 
-	<Input
-		bind:el={passwordInput}
-		type="password"
-		bind:value
-		autoCapitalize="none"
-		autoComplete="password"
-		autoCorrect="off"
-		required={true}
-		{name}
-		{placeholder}
-		class="pl-12"
-	/>
+	<Input {...props} type={revealed ? 'text' : 'password'} required class="pl-12" />
 </div>

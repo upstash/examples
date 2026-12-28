@@ -2,37 +2,27 @@
   "name": "remix-with-upstash-on-cloudflare-workers",
   "author": "Sönke Peters <soenke@soenkep.com>",
   "private": true,
-  "description": "",
-  "license": "",
-  "sideEffects": false,
-  "main": "build/index.js",
+  "type": "module",
   "scripts": {
-    "postinstall": "remix setup cloudflare-workers",
-    "build": "cross-env NODE_ENV=production remix build",
-    "dev:remix": "cross-env NODE_ENV=development remix watch",
-    "dev:miniflare": "cross-env NODE_ENV=development miniflare ./build/index.js --watch",
-    "dev": "cross-env NODE_ENV=development remix build && run-p dev:*",
-    "start": "cross-env NODE_ENV=production miniflare ./build/index.js",
-    "deploy": "npm run build && wrangler publish"
+    "dev": "react-router dev",
+    "build": "react-router build",
+    "start": "npm run build && vite preview",
+    "deploy": "npm run build && cf deploy --prebuilt"
   },
   "dependencies": {
-    "@remix-run/cloudflare-workers": "^1.19.3",
-    "@remix-run/react": "^1.19.3",
-    "@upstash/redis": "1.22.0",
-    "react": "^18.2.0",
-    "react-dom": "^18.2.0",
-    "remix": "^1.19.3"
+    "@upstash/redis": "^1.41.1",
+    "isbot": "^5.2.10",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router": "^8.5.5"
   },
   "devDependencies": {
-    "@cloudflare/workers-types": "^4.20230807.0",
-    "@remix-run/dev": "^1.19.3",
-    "@remix-run/eslint-config": "^1.19.3",
-    "cross-env": "^7.0.3",
-    "eslint": "^8.46.0",
-    "miniflare": "^3.20230807.0",
-    "npm-run-all": "^4.1.5"
+    "@cloudflare/vite-plugin": "^2.2.3",
+    "@react-router/dev": "^8.5.5",
+    "cf": "^1.4.0",
+    "vite": "^8.4.6"
   },
   "engines": {
-    "node": ">=14"
+    "node": ">=22.22"
   }
 }

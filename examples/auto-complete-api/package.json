@@ -1,15 +1,20 @@
 {
   "name": "auto-complete-api",
   "version": "1.0.0",
-  "description": "",
+  "private": true,
   "main": "handler.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "initdb": "node initdb.js",
+    "dev": "serverless offline --httpPort 3001",
+    "deploy": "serverless deploy"
   },
-  "author": "",
   "license": "ISC",
   "dependencies": {
-    "dotenv": "^16.3.1",
-    "ioredis": "^5.3.2"
+    "dotenv": "^18.0.10",
+    "ioredis": "^6.2.0"
+  },
+  "devDependencies": {
+    "serverless": "^4.50.0",
+    "serverless-offline": "^14.8.8"
   }
 }

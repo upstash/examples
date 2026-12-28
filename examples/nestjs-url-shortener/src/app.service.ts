@@ -1,12 +1,11 @@
 import { Injectable } from '@nestjs/common';
 import { nanoid } from 'nanoid';
-import { createRedisClient } from './lib/redis-client';
+import { createRedisClient } from './lib/redis-client.js';
 import { ConfigService } from '@nestjs/config';
 import { Redis } from '@upstash/redis';
 
 export const UUID_LENGTH = 5;
 const EIGHT_HOUR_IN_SEC = 3600 * 8;
-export const EIGHT_HOUR_IN_MS = EIGHT_HOUR_IN_SEC * 1000;
 
 export type ShortLinkCacheValues = {
   createadAt: number; //Date.now()
@@ -20,8 +19,11 @@ export class AppService {
   constructor(private configService: ConfigService) {}
 
   getRedis(): Redis {
-    const restUrl = this.configService.get<string>('UPSTASH_REDIS_REST_URL');
-    const restToken = this.configService.get<string>(
+    // Throws if a variable is missing
+    const restUrl = this.configService.getOrThrow<string>(
+      'UPSTASH_REDIS_REST_URL',
+    );
+    const restToken = this.configService.getOrThrow<string>(
       'UPSTASH_REDIS_REST_TOKEN',
     );
     return createRedisClient(restUrl, restToken);
@@ -33,14 +35,14 @@ export class AppService {
 
   async setShortUrlToCache(
     linkToShorten: string,
-    expirationTime = EIGHT_HOUR_IN_SEC,
     userId: string,
+    expirationTime = EIGHT_HOUR_IN_SEC,
   ) {
     const pathKey = `${nanoid(UUID_LENGTH)}:${userId}`;
 
     const payload: ShortLinkCacheValues = {
       createadAt: Date.now(),
-      expiredAt: Date.now() + EIGHT_HOUR_IN_MS,
+      expiredAt: Date.now() + expirationTime * 1000,
       actualLink: linkToShorten,
       k: pathKey,
     };
@@ -62,8 +64,8 @@ export class AppService {
   }
 
   async getAllShortUrlsFromCacheForUser(userId: string) {
-    const keys = await this.getRedis().keys(`*${userId}*`);
-    if (Boolean(keys.length)) {
+    const keys = await this.getRedis().keys(`*:${userId}`);
+    if (keys.length > 0) {
       const listOfUrls = await this.getRedis().mget<ShortLinkCacheValues[]>(
         ...keys,
       );

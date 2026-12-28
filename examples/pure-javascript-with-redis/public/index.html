@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Todo Upstash</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+
+  <body>
+    <main>
+      <h1>Todo app with JavaScript</h1>
+      <p class="description">
+        A todo list without a framework, stored in <a href="https://upstash.com">Upstash Redis</a>.
+      </p>
+
+      <form id="todoForm">
+        <input name="todo" aria-label="New todo" placeholder="What needs to be done?" autocomplete="off" required />
+        <button>Add</button>
+      </form>
+
+      <ul id="todos"></ul>
+      <p id="message" role="status"></p>
+    </main>
+
+    <script src="script.js"></script>
+  </body>
+</html>
