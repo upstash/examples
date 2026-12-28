@@ -35,9 +35,23 @@ With this configuration, we can process same input with different processing tec
 
 `pip install -r requirements.txt`
 
+### Set the Environment Variables
+
+You can find the values in the [Upstash Console](https://console.upstash.com).
+
+```bash
+export UPSTASH_REDIS_HOST=<YOUR_HOST>
+export UPSTASH_REDIS_PORT=6379
+export UPSTASH_REDIS_PASSWORD=<YOUR_PASSWORD>
+```
+
 ### Run Huey Worker
 
-`huey_consumer.py tasks.huey`
+`huey_consumer tasks.huey`
+
+### Run Flask Server
+
+`flask --app main run`
 
 ### Generate the job
 
@@ -47,7 +61,7 @@ With this configuration, we can process same input with different processing tec
 
 To learn more about Upstash and its services, check out the following resources:
 
-- [Documentation](https://docs.upstash.com)
+- [Documentation](https://upstash.com/docs)
 - [Website](https://upstash.com)
 - [Blog](https://upstash.com/blog)
 - [Console](https://console.upstash.com)

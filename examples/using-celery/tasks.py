@@ -1,5 +1,3 @@
-
-from concurrent.futures import process
 import os
 import time
 from celery import Celery
@@ -8,7 +6,8 @@ import requests
 host = os.environ['UPSTASH_REDIS_HOST']
 password = os.environ['UPSTASH_REDIS_PASSWORD']
 port = os.environ['UPSTASH_REDIS_PORT']
-connection_link = "redis://:{}@{}:{}".format(password, host, port)
+# Upstash requires TLS, and Celery requires ssl_cert_reqs to be set with rediss://
+connection_link = "rediss://:{}@{}:{}?ssl_cert_reqs=required".format(password, host, port)
 
 
 # Results will expire from database after 16 hours. 
@@ -22,7 +21,6 @@ def process_task(process_string, id, email):
     start = time.time()
     print(f'Started on process {process_string} of user with id: {id}.')
 
-    # maybe add ratelimiting... use 
     job_difficulty_matrix = {
         'easy': 1,
         'medium': 3,
@@ -40,5 +38,5 @@ def process_task(process_string, id, email):
     else:
         resultDict = {'process_string': process_string, 'id': id ,'email':email, 'result': 'Failure', 'billable_time': time.time() - start}
 
-    requests.post('http://localhost:5000/notify', json=resultDict)
+    requests.post('http://localhost:5000/notify', json=resultDict, timeout=10)
     return resultDict

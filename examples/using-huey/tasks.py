@@ -5,8 +5,9 @@ from app import huey
 @huey.task()
 def reverse(email, string_to_process):
     time.sleep(1)
-    print(f"Process finished: reverse, sending result: {string_to_process} to email: {email}")
-    return string_to_process[::-1]
+    result = string_to_process[::-1]
+    print(f"Process finished: reverse, sending result: {result} to email: {email}")
+    return result
 
 # Simply duplicate and append to string, assume difficult process
 @huey.task()

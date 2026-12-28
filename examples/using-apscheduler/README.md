@@ -13,7 +13,7 @@ author: "burak-upstash"
   <h3 align="center">Apscheduler with Upstash Redis</h3>
 
   <p align="center">
-    Flask & Celery job processing with Upstash Redis for background tasks and result storage.
+    Scheduled price checks with Apscheduler, using Upstash Redis as the job store.
 
   </p>
 </div>
@@ -28,6 +28,16 @@ Whenever the current value is above the threshold value, the process sends a not
 
 `pip install -r requirements.txt`
 
+### Set the Environment Variables
+
+You can find the values in the [Upstash Console](https://console.upstash.com).
+
+```bash
+export UPSTASH_REDIS_HOST=<YOUR_HOST>
+export UPSTASH_REDIS_PORT=6379
+export UPSTASH_REDIS_PASSWORD=<YOUR_PASSWORD>
+```
+
 ### Start the process
 
 `python3 main.py --clear` (remove `--clear` not to erase scheduled jobs)
@@ -36,7 +46,7 @@ Whenever the current value is above the threshold value, the process sends a not
 
 To learn more about Upstash and its services, check out the following resources:
 
-- [Documentation](https://docs.upstash.com)
+- [Documentation](https://upstash.com/docs)
 - [Website](https://upstash.com)
 - [Blog](https://upstash.com/blog)
 - [Console](https://console.upstash.com)

@@ -13,7 +13,7 @@ author: "fahreddinozcan"
   <h3 align="center">Ratelimiting OpenAI Requests</h3>
 
   <p align="center">
-    This Flask project implements a rate-limited OpenAI story generation API using Upstash Redis for rate limiting and OpenAI GPT-3 for generating complete stories.
+    This Flask project implements a rate-limited OpenAI story generation API using Upstash Redis for rate limiting and OpenAI for generating complete stories.
 
   </p>
 </div>
@@ -22,8 +22,8 @@ author: "fahreddinozcan"
 
 ### Prerequisites
 
-In order to run this locally, you will need python installed and an Upstash Redis database.
-If you don't have a database ready, you can learn how to do it [here](https://docs.upstash.com/redis)
+In order to run this locally, you will need Python 3.10 or newer installed and an Upstash Redis database.
+If you don't have a database ready, you can learn how to do it [here](https://upstash.com/docs/redis)
 
 ### Quickstart
 
@@ -31,7 +31,7 @@ If you don't have a database ready, you can learn how to do it [here](https://do
 
    ```sh
    $ git clone https://github.com/upstash/examples.git
-   $ cd examples/ratelimiting-python-openai
+   $ cd examples/examples/ratelimiting-python-openai
    ```
 
 2. Install the requirements
@@ -60,7 +60,7 @@ If you don't have a database ready, you can learn how to do it [here](https://do
 
 To learn more about Upstash and its services, check out the following resources:
 
-- [Documentation](https://docs.upstash.com)
+- [Documentation](https://upstash.com/docs)
 - [Website](https://upstash.com)
 - [Blog](https://upstash.com/blog)
 - [Console](https://console.upstash.com)

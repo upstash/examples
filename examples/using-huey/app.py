@@ -8,7 +8,8 @@ host = os.environ['UPSTASH_REDIS_HOST']
 password = os.environ['UPSTASH_REDIS_PASSWORD']
 port = os.environ['UPSTASH_REDIS_PORT']
 
-url = "redis://:{}@{}:{}".format(password, host, port)
-huey = RedisHuey('parallel-processing', host=host, port=port, password=password,)
+# Upstash requires TLS, so the scheme is rediss://
+url = "rediss://:{}@{}:{}".format(password, host, port)
+huey = RedisHuey('parallel-processing', url=url)
 
 app = Flask(__name__)

@@ -1,8 +1,6 @@
-from concurrent.futures import process
 from celery.exceptions import TimeoutError
 from flask import Flask, request
 from tasks import process_task
-import time
 
 app = Flask(__name__)
 
@@ -44,5 +42,3 @@ def notify():
     # It is also a good place to use celery tasks for sending notifications.
     print(f'Sending Email to {email} the results: {results}')
     return 'OK'
-
-    

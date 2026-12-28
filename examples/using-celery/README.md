@@ -33,6 +33,16 @@ Once a request is made to `/result` with `id` parameter, corresponding result is
 
 `pip install -r requirements.txt`
 
+### Set the Environment Variables
+
+You can find the values in the [Upstash Console](https://console.upstash.com).
+
+```bash
+export UPSTASH_REDIS_HOST=<YOUR_HOST>
+export UPSTASH_REDIS_PORT=6379
+export UPSTASH_REDIS_PASSWORD=<YOUR_PASSWORD>
+```
+
 ### Run Flask Server
 
 `flask --app server run`
@@ -55,7 +65,7 @@ Once a notification is sent to `/notify`, get the result:
 
 To learn more about Upstash and its services, check out the following resources:
 
-- [Documentation](https://docs.upstash.com)
+- [Documentation](https://upstash.com/docs)
 - [Website](https://upstash.com)
 - [Blog](https://upstash.com/blog)
 - [Console](https://console.upstash.com)
