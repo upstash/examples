@@ -27,5 +27,5 @@ get '/clear' do
 end
 
 get '/:name' do
-  greeting+"</br>and hello to #{params[:name]}"
+  greeting+"</br>and hello to #{Rack::Utils.escape_html(params[:name])}"
 end

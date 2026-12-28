@@ -1,28 +1,16 @@
-# fly.toml file generated for sidekiq-example on 2022-08-29T13:25:42+03:00
+# See https://fly.io/docs/reference/configuration/ for information about how to use this file.
 
 app = "sidekiq-example"
-kill_signal = "SIGINT"
-kill_timeout = 5
-processes = []
 
-[build]
-  builder = "heroku/buildpacks:20"
+[processes]
+  web = "bundle exec rackup -o 0.0.0.0 -p 8080"
+  worker = "bundle exec sidekiq -r ./sendEmail.rb"
 
-[env]
-  PORT = "8080"
+[http_service]
+  internal_port = 8080
+  force_https = true
+  processes = ["web"]
 
-[[services]]
-  internal_port = 9292
-  protocol = "tcp"
-  [services.concurrency]
-    hard_limit = 25
-    soft_limit = 20
-    type = "connections"
-
-  [[services.ports]]
-    handlers = ["http"]
-    port = 80
-
-  [[services.ports]]
-    handlers = ["tls", "http"]
-    port = 443
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "512mb"

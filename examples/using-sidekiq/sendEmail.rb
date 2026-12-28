@@ -9,7 +9,7 @@ password = ENV['UPSTASH_REDIS_PASSWORD']
 port = ENV['UPSTASH_REDIS_PORT']
 
 connection_url = ENV['UPSTASH_REDIS_LINK']
-connection_url = connection_url || "redis://:#{password}@#{host}:#{port}"
+connection_url = connection_url || "rediss://:#{password}@#{host}:#{port}"
 
 Sidekiq.configure_client do |config|
     config.redis = {url: connection_url}
@@ -21,7 +21,7 @@ end
 
 
 class EmailService
-    include Sidekiq::Worker
+    include Sidekiq::Job
     def perform(id, type)
         # Logic goes here. Let's assume sending email by printing to console.
         puts "Emailed to: " +  id + ": " + "'Congrats on " + type + " plan.'"
@@ -30,7 +30,6 @@ end
 
 
 def updateEmail(id, newType)
-    # include Sidekiq::Job
     jobFound = false
     
     a = Sidekiq::ScheduledSet.new
@@ -51,9 +50,9 @@ end
 def sendEmail(id, type)
     case type
     when "free"
-        EmailService.perform_in("10", id, "free")
+        EmailService.perform_in(10, id, "free")
     when "paid"
-        EmailService.perform_in("5", id, "paid")
+        EmailService.perform_in(5, id, "paid")
     when "enterprise"
         EmailService.perform_async(id, "enterprise")
     when "enterprise10k"

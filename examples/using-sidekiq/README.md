@@ -2,7 +2,8 @@
 title: Sidekiq Mailer
 products: ["redis"]
 languages: ["rb"]
-stack: ["Sidekiq", "fly.io"]
+stack: ["Sidekiq"]
+platforms: ["fly.io"]
 use_cases: ["Session Management", "Queue"]
 author: "noahfschr"
 ---
@@ -49,7 +50,17 @@ Or when they upgrade their plan, you want to immediately congratulate them.
 
 ### Configure Package
 
-`bundle install`
+`bundle install` (needs Ruby 3.2 or newer)
+
+### Set the Environment Variables
+
+You can find the values in the [Upstash Console](https://console.upstash.com).
+
+```bash
+export UPSTASH_REDIS_HOST=<YOUR_HOST>
+export UPSTASH_REDIS_PORT=6379
+export UPSTASH_REDIS_PASSWORD=<YOUR_PASSWORD>
+```
 
 ### Run Worker
 
@@ -59,22 +70,22 @@ This command will start the worker. From there on, any request coming from clien
 
 ### Run Web Server
 
-`rackup`
+`bundle exec rackup`
 This will start the sinatra server.
 
 #### OR Send processes via Client
 
 `bundle exec irb -r ./sendEmail.rb`
-`createEmail(<id>, <type>)` for scheduled run.
+`sendEmail(<id>, <type>)` for scheduled run.
 `updateEmail(<id>, <type>)` for updating the email to be sent.
 
-( `client.sh` has some example calls and `sampleLogs.log` shows an example output regarding that .sh file )
+( `client.sh` has some example calls and `sampleLogs.txt` shows an example output regarding that .sh file )
 
 ### Learn More
 
 To learn more about Upstash and its services, check out the following resources:
 
-- [Documentation](https://docs.upstash.com)
+- [Documentation](https://upstash.com/docs)
 - [Website](https://upstash.com)
 - [Blog](https://upstash.com/blog)
 - [Console](https://console.upstash.com)
