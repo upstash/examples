@@ -10,7 +10,8 @@ const ratelimit = new Ratelimit({
 });
 
 export const checkRatelimit = async () => {
-  const ip = headers().get("x-forwarded-for") || "anonymous011";
+  const forwardedFor = (await headers()).get("x-forwarded-for");
+  const ip = forwardedFor?.split(",")[0].trim() || "anonymous";
   const result = await ratelimit.limit(ip);
   return result;
 };
