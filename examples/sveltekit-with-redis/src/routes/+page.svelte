@@ -99,7 +99,7 @@
 			</h2>
 			<button
 				disabled={loading}
-				class="mt-2 h-8 rounded-md bg-emerald-500 px-4 text-white transition-opacity {loading
+				class="mt-2 h-8 rounded-md bg-[#00C98D] px-4 font-medium text-gray-950 transition-opacity {loading
 					? 'opacity-30'
 					: ''}"
 				onclick={handleClick}
@@ -111,7 +111,7 @@
 			{/if}
 		</div>
 
-		<div class="overflow-x-auto bg-gray-100 rounded-md mt-6 px-3 py-2 w-96">
+		<div class="overflow-x-auto bg-gray-100 rounded-md mt-6 px-3 py-2 max-w-96">
 			<h2 class="text-lg text-balance opacity-60 pb-2">Results:</h2>
 			<table class="table-auto w-full border-collapse">
 				<tbody>
