@@ -1,4 +1,3 @@
-import logo from "./logo.svg";
 import "./App.css";
 import { ToastContainer, toast } from "react-toastify";
 import { useEffect } from "react";
@@ -31,18 +30,15 @@ function App() {
   }, []);
 
   return (
-    <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.jsx</code> and save to reload.
-        </p>
-        <a className="App-link" href="https://react.dev" target="_blank" rel="noopener noreferrer">
-          Learn React
-        </a>
-      </header>
-      <ToastContainer />
-    </div>
+    <main>
+      <h1>Serverless Notification API</h1>
+      <p className="description">
+        This page asks the API for the latest notification in Upstash Redis when it loads, and shows each one
+        once.
+      </p>
+      <p className="description">Add a notification with a higher version, then reload the page to see it.</p>
+      <ToastContainer theme={matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"} />
+    </main>
   );
 }
 

@@ -13,8 +13,7 @@ if (!API_URL) {
 // input value for every given suggestion.
 const getSuggestionValue = (suggestion) => suggestion;
 
-// Use your imagination to render suggestions.
-const renderSuggestion = (suggestion) => <div style={{ color: "white" }}>{suggestion}</div>;
+const renderSuggestion = (suggestion) => suggestion;
 
 class App extends React.Component {
   constructor() {
@@ -70,6 +69,7 @@ class App extends React.Component {
 
     // Autosuggest will pass through all these props to the input.
     const inputProps = {
+      "aria-label": "Country",
       placeholder: "Type a country",
       value,
       onChange: this.onChange,
@@ -77,26 +77,22 @@ class App extends React.Component {
 
     // Finally, render it!
     return (
-      <div className="App">
-        <header className="App-header">
-          <Autosuggest
-            suggestions={suggestions}
-            onSuggestionsFetchRequested={this.onSuggestionsFetchRequested}
-            onSuggestionsClearRequested={this.onSuggestionsClearRequested}
-            getSuggestionValue={getSuggestionValue}
-            renderSuggestion={renderSuggestion}
-            inputProps={inputProps}
-          />
-          {error && <p role="alert">{error}</p>}
-        </header>
-        <div className="bloglink">
-          This is a sample application of "Autocomplete API with Serverless Redis". <br />
-          See{" "}
-          <a style={{ color: "#ddd" }} href="https://upstash.com/docs/redis/tutorials/auto_complete_with_serverless_redis">
-            the blog post.
-          </a>
-        </div>
-      </div>
+      <main>
+        <h1>Autocomplete API with Serverless Redis</h1>
+        <p className="description">
+          Country names, served by AWS Lambda from Upstash Redis. See{" "}
+          <a href="https://upstash.com/docs/redis/tutorials/auto_complete_with_serverless_redis">the blog post</a>.
+        </p>
+        <Autosuggest
+          suggestions={suggestions}
+          onSuggestionsFetchRequested={this.onSuggestionsFetchRequested}
+          onSuggestionsClearRequested={this.onSuggestionsClearRequested}
+          getSuggestionValue={getSuggestionValue}
+          renderSuggestion={renderSuggestion}
+          inputProps={inputProps}
+        />
+        {error && <p role="alert">{error}</p>}
+      </main>
     );
   }
 }
