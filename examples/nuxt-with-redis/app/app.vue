@@ -1,6 +1,6 @@
 <template>
   <main class="h-screen">
-    <div class="max-w-screen-sm px-8 pt-16 mx-auto pb-44 gap-4 grid">
+    <div class="max-w-(--breakpoint-sm) px-8 pt-16 mx-auto pb-44 gap-4 grid">
       <!-- header -->
       <header>
         <img class="w-10 mb-8" src="/upstash-logo.svg" alt="upstash logo" />
@@ -93,9 +93,6 @@
 </template>
 
 <script setup>
-import { ref, reactive } from 'vue';
-import { useFetch } from '#app';
-
 const status = reactive({
   success: true,
   count: 0,
@@ -105,32 +102,22 @@ const loading = ref(false);
 const message = ref('');
 
 const handleClick = async () => {
+  loading.value = true;
+
   try {
-    loading.value = true;
-    const { data, error } = await useFetch('/api/increment');
-    
-    if (error.value) {
-      throw error.value;
-    }
-    
-    if (data.value?.success) {
-      Object.assign(status, data.value);
+    const data = await $fetch('/api/increment', { method: 'POST' });
+
+    if (data.success) {
+      Object.assign(status, data);
       message.value = '';
     } else {
-      message.value = data.value?.message || 'Error fetching data.';
+      message.value = data.message;
     }
   } catch (err) {
     console.error('Error fetching data:', err);
-    status.success = false;
-    status.count = 0;
-    status.lastCalled = 'Unknown';
     message.value = 'Error fetching data. Please check the environment variables.';
   } finally {
     loading.value = false;
   }
 };
 </script>
-
-<style scoped>
-/* Add any custom styles here */
-</style>
