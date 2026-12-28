@@ -2,7 +2,8 @@
 title: AI chat with memory
 products: ["redis"]
 stack: ["Next.js", "Vercel AI SDK"]
-use_cases: ["AI", "Chat history", "Agent memory", "Caching", "Ratelimiting"]
+use_cases: ["AI", "State Store", "Caching", "Ratelimit"]
+languages: ["ts"]
 platforms: ["Railway"]
 author: "CahidArda"
 ---

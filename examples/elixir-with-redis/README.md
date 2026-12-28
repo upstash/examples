@@ -1,7 +1,8 @@
 ---
 title: Elixir with Redis
 products: ["redis"]
-stack: ["Elixir", "Phoenix", "fly.io"]
+stack: ["Elixir", "Phoenix"]
+platforms: ["fly.io"]
 languages: ["elixir"]
 use_cases: ["State Store"]
 author: "CahidArda"

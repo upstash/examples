@@ -1,37 +1,39 @@
 version: 2
 updates:
-
   # Python packages
   - package-ecosystem: "pip"
-    directory: "/examples/using-huey"
+    directories:
+      - "/examples/using-huey"
+      - "/examples/using-apscheduler"
+      - "/examples/using-celery"
     schedule:
       interval: "daily"
-
-  - package-ecosystem: "pip"
-    directory: "/examples/using-apscheduler"
-    schedule:
-      interval: "daily"
-    
-  - package-ecosystem: "pip"
-    directory: "/examples/using-celery"
-    schedule:
-      interval: "daily"
-    
 
   # Ruby packages
   - package-ecosystem: "bundler"
-    directory: "/examples/using-sidekiq"
+    directories:
+      - "/examples/using-sidekiq"
+      - "/examples/using-resque"
     schedule:
       interval: "daily"
-
-  - package-ecosystem: "bundler"
-    directory: "/examples/using-resque"
-    schedule:
-      interval: "daily"
-      
 
   # Rust packages
   - package-ecosystem: "cargo"
     directory: "/examples/using_redis-rs"
     schedule:
       interval: "daily"
+
+  # The API behind https://upstash.com/examples
+  - package-ecosystem: "npm"
+    directory: "/api"
+    schedule:
+      interval: "monthly"
+    groups:
+      api:
+        patterns:
+          - "*"
+
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "monthly"

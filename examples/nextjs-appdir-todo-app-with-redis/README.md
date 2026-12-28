@@ -2,8 +2,8 @@
 title: Next.js Todo App with Redis using app directory
 products: ["redis"]
 languages: ["ts"]
-stack: ["Next.js", "Typescript"]
-use_cases: ["Primary Database"]
+stack: ["Next.js", "TypeScript"]
+use_cases: ["Data Storage"]
 author: "trace2798"
 ---
 

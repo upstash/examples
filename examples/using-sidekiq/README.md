@@ -2,7 +2,8 @@
 title: Sidekiq Mailer
 products: ["redis"]
 languages: ["rb"]
-stack: ["Sidekiq", "fly.io"]
+stack: ["Sidekiq"]
+platforms: ["fly.io"]
 use_cases: ["Session Management", "Queue"]
 author: "noahfschr"
 ---
