@@ -2,15 +2,20 @@
   "private": true,
   "name": "edge-leaderboard",
   "version": "1.0.0",
-  "description": "A template for kick starting a Cloudflare Workers project",
+  "description": "A leaderboard API with Cloudflare Workers and Upstash Redis",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
     "format": "prettier --write '**/*.{js,css,json,md}'"
   },
   "author": "noahfschr <noah@upstash.com>",
   "license": "MIT",
+  "dependencies": {
+    "@upstash/redis": "^1.41.1"
+  },
   "devDependencies": {
-    "prettier": "^3.0.1"
+    "prettier": "^3.10.3",
+    "wrangler": "^4.177.0"
   }
 }

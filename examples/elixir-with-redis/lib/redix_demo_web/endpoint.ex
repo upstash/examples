@@ -17,12 +17,11 @@ defmodule RedixDemoWeb.Endpoint do
 
   # Serve at "/" the static files from "priv/static" directory.
   #
-  # You should set gzip to true if you are running phx.digest
-  # when deploying your static files in production.
+  # The files are compressed by phx.digest in production.
   plug Plug.Static,
     at: "/",
     from: :redix_demo,
-    gzip: false,
+    gzip: not code_reloading?,
     only: RedixDemoWeb.static_paths()
 
   # Code reloading can be explicitly enabled under the

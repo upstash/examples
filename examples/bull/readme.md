@@ -16,32 +16,39 @@ author: "noahfschr"
     A Bull Queue powered by Redis for processing video transcoding jobs with customizable settings and job management capabilities.
   </p>
 </div>
-                                                                                
-Configure `stalledInterval`, `guardInterval` and `drainDelay` for efficient use of bandwidth.
 
-See [the Bull docs](https://github.com/OptimalBits/bull/blob/master/REFERENCE.md#queue) for details about the advanced configuration parameters.
+Bull is in maintenance mode, so this example uses [BullMQ](https://github.com/taskforcesh/bullmq), its successor.
+
+Configure `stalledInterval` and `drainDelay` for efficient use of bandwidth.
+
+See [the BullMQ docs](https://docs.bullmq.io/api/interfaces/v6.WorkerOptions.html) for details about the advanced configuration parameters.
 
 ```javascript
-var settings = {
+const worker = new Worker("video transcoding", processor, {
+  connection: { url: process.env.REDIS_URL },
   // lockDuration: 30000, // Key expiration time for job locks.
-  // lockRenewTime: 15000, // Interval on which to acquire the job lock
+  // lockRenewTime: 15000, // Interval on which to renew the job lock.
   // maxStalledCount: 1, // Max amount of times a stalled job will be re-processed.
-  // retryProcessDelay: 5000, // delay before processing next job in case of internal error.
-  // backoffStrategies: {}, // A set of custom backoff strategies keyed by name.
-  stalledInterval: 300000, // How often check for stalled jobs (use 0 for never checking).
-  guardInterval: 300000, // Poll interval for delayed jobs and added jobs.
-  drainDelay: 300, // A timeout for when the queue is in drained state (empty waiting for jobs).
-};
-var videoQueue = new Queue("video transcoding", "YOUR_REDIS_URL", {
-  settings: settings,
+  stalledInterval: 300000, // How often to check for stalled jobs, in milliseconds.
+  drainDelay: 300, // How long to block waiting for a job when the queue is empty, in seconds.
 });
+```
+
+### Run
+
+Copy `.env.example` to `.env` and set `REDIS_URL` to the TCP connection string of your database. It starts with `rediss://`.
+
+```bash
+npm install
+npm start        # adds three jobs and processes them
+npm run produce  # adds more jobs, from another terminal
 ```
 
 ### Learn More
 
 To learn more about Upstash and its services, check out the following resources:
 
-- [Documentation](https://docs.upstash.com)
+- [Documentation](https://upstash.com/docs)
 - [Website](https://upstash.com)
 - [Blog](https://upstash.com/blog)
 - [Console](https://console.upstash.com)

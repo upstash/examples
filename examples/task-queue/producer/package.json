@@ -1,5 +1,7 @@
 {
+  "private": true,
   "dependencies": {
-    "bull": "^4.11.2"
+    "bullmq": "^6.9.3",
+    "ioredis": "^6.2.0"
   }
 }

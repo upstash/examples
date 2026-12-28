@@ -15,7 +15,6 @@ config :redix_demo, RedixDemoWeb.Endpoint,
   debug_errors: true,
   secret_key_base: "KmM9SENyShOER+btBxq7HtMXiplHV2lStRfYikf56CE9YiLraCLMIV5Yxf6Dui3z",
   watchers: [
-    esbuild: {Esbuild, :install_and_run, [:redix_demo, ~w(--sourcemap=inline --watch)]},
     tailwind: {Tailwind, :install_and_run, [:redix_demo, ~w(--watch)]}
   ]
 
@@ -42,21 +41,11 @@ config :redix_demo, RedixDemoWeb.Endpoint,
 # configured to run both http and https servers on
 # different ports.
 
-# Watch static and templates for browser reloading.
-config :redix_demo, RedixDemoWeb.Endpoint,
-  live_reload: [
-    patterns: [
-      ~r"priv/static/(?!uploads/).*(js|css|png|jpeg|jpg|gif|svg)$",
-      ~r"priv/gettext/.*(po)$",
-      ~r"lib/redix_demo_web/(controllers|live|components)/.*(ex|heex)$"
-    ]
-  ]
-
-# Enable dev routes for dashboard and mailbox
+# Enable dev routes for dashboard
 config :redix_demo, dev_routes: true
 
 # Do not include metadata nor timestamps in development logs
-config :logger, :console, format: "[$level] $message\n"
+config :logger, :default_formatter, format: "[$level] $message\n"
 
 # Set a higher stacktrace during development. Avoid configuring such
 # in production as building large stacktraces may be expensive.
@@ -67,6 +56,3 @@ config :phoenix, :plug_init_mode, :runtime
 
 # Include HEEx debug annotations as HTML comments in rendered markup
 config :phoenix_live_view, :debug_heex_annotations, true
-
-# Disable swoosh api client as it is only required for production adapters.
-config :swoosh, :api_client, false

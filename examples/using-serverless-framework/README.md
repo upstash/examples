@@ -17,19 +17,39 @@ author: "noahfschr"
   </p>
 </div>
 
-handler.js > ioredis async
+| File | Client |
+| --- | --- |
+| `handler.js` | ioredis with async/await |
+| `handlerSync.js` | ioredis in a handler that is not async and returns a promise |
+| `handlerEphemeral.js` | ioredis, does not reuse the connection |
+| `handlerNodeRedis.js` | node-redis |
 
-handlerSync.js > ioredis sync
+### Prerequisites
 
-handlerEphemeral.js > does not reuse the connection
+- An AWS account with [credentials set up](https://www.serverless.com/framework/docs/providers/aws/guide/credentials)
+- [Serverless Framework](https://www.serverless.com/framework/docs/getting-started) v4, which asks you to log in on the first run
+- A Redis database from the [Upstash Console](https://console.upstash.com)
 
-handlerNodeRedis.js > noderedis sync
+### Deploy
+
+Copy `.env.example` to `.env` and fill in the values from the Upstash Console. The Serverless Framework loads this file.
+
+```bash
+npm install
+npx serverless deploy
+```
+
+### Invoke a Function
+
+```bash
+npx serverless invoke -f hello
+```
 
 ### Learn More
 
 To learn more about Upstash and its services, check out the following resources:
 
-- [Documentation](https://docs.upstash.com)
+- [Documentation](https://upstash.com/docs)
 - [Website](https://upstash.com)
 - [Blog](https://upstash.com/blog)
 - [Console](https://console.upstash.com)

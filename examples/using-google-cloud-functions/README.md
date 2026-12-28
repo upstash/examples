@@ -18,11 +18,32 @@ author: "enesakar"
   </p>
 </div>
 
+### Run Locally
+
+`REDIS_URL` is the TCP connection string of your database, which starts with `rediss://`.
+
+```bash
+npm install
+export REDIS_URL=<YOUR_REDIS_URL>
+npm start
+```
+
+Open http://localhost:8080.
+
+### Deploy
+
+```bash
+gcloud functions deploy helloGET --gen2 --runtime=nodejs24 --region=<REGION> \
+  --trigger-http --allow-unauthenticated --set-env-vars REDIS_URL=<YOUR_REDIS_URL>
+```
+
+Use [Secret Manager](https://cloud.google.com/functions/docs/configuring/secrets) for `REDIS_URL` in production.
+
 ### Learn More
 
 To learn more about Upstash and its services, check out the following resources:
 
-- [Documentation](https://docs.upstash.com)
+- [Documentation](https://upstash.com/docs)
 - [Website](https://upstash.com)
 - [Blog](https://upstash.com/blog)
 - [Console](https://console.upstash.com)

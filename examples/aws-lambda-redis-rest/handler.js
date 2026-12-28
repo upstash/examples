@@ -1,9 +1,9 @@
-const fetch = require("node-fetch");
+const { Redis } = require("@upstash/redis");
 
-module.exports.hello = async (event) => {
-  const url =
-    "https://us1-last-panther-33618.upstash.io/incr/counter?_token=AYNMzYyNGM0OGMtZWQ3TRlLWFmOGEtODc3ZWQxYWQyZGJjZjgyOTlxNGU5NDhhZWE3OTJlNmE2NGVjNGM=";
-  const data = await fetch(url);
-  const result = await data.text();
-  return { statusCode: 200, body: result };
+// Reads UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN
+const redis = Redis.fromEnv();
+
+module.exports.hello = async () => {
+  const count = await redis.incr("counter");
+  return { statusCode: 200, body: JSON.stringify({ count }) };
 };

@@ -1,45 +1,47 @@
-const express = require("express");
-const parseurl = require("parseurl");
-const session = require("express-session");
-const redis = require("redis");
+import { RedisStore } from "connect-redis";
+import express from "express";
+import session from "express-session";
+import { createClient } from "redis";
 
-const RedisStore = require("connect-redis")(session);
-const client = redis.createClient({
-  // REPLACE HERE
-});
+const { REDIS_URL, SESSION_SECRET, PORT = 3000 } = process.env;
+if (!REDIS_URL || !SESSION_SECRET) {
+  throw new Error("REDIS_URL and SESSION_SECRET must be set");
+}
+
+const client = createClient({ url: REDIS_URL });
+client.on("error", (err) => console.error("Redis error", err));
+await client.connect();
 
 const app = express();
 
 app.use(
   session({
-    store: new RedisStore({ client: client }),
-    secret: "forest squirrel",
+    store: new RedisStore({ client }),
+    secret: SESSION_SECRET,
     resave: false,
-    saveUninitialized: true,
+    saveUninitialized: false,
   }),
 );
 
-app.use(function (req, res, next) {
-  if (!req.session.views) {
-    req.session.views = {};
-  }
-
-  // get the url pathname
-  const pathname = parseurl(req).pathname;
-
-  // count the views
-  req.session.views[pathname] = (req.session.views[pathname] || 0) + 1;
+app.use((req, res, next) => {
+  // count the views of each path
+  req.session.views ??= {};
+  req.session.views[req.path] = (req.session.views[req.path] || 0) + 1;
   next();
 });
 
-app.get("/foo", function (req, res, next) {
-  res.send(`you viewed this page ${req.session.views["/foo"]} times`);
+app.get(["/foo", "/bar"], (req, res) => {
+  res.send(`you viewed this page ${req.session.views[req.path]} times`);
 });
 
-app.get("/bar", function (req, res, next) {
-  res.send(`you viewed this page ${req.session.views["/bar"]} times`);
+const server = app.listen(PORT, (err) => {
+  if (err) throw err;
+  console.log(`Example app listening on port ${PORT}!`);
 });
 
-app.listen(3000, function () {
-  console.log("Example app listening on port 3000!");
-});
+process.once("SIGINT", shutdown);
+process.once("SIGTERM", shutdown);
+
+function shutdown() {
+  server.close(() => client.close());
+}

@@ -1,28 +1,25 @@
 from http.server import BaseHTTPRequestHandler
-from upstash_ratelimit.schema.response import RateLimitResponse
-from upstash_ratelimit import RateLimit
 
+from upstash_ratelimit import FixedWindow, Ratelimit
+from upstash_redis import Redis
 
-
-r = RateLimit().fixed_window(
-    max_number_of_requests=5,
-    window=5,
-    unit="s"
+# Created outside the handler so warm invocations reuse it
+ratelimit = Ratelimit(
+    redis=Redis.from_env(),
+    limiter=FixedWindow(max_requests=5, window=5, unit="s"),
 )
 
-class handler(BaseHTTPRequestHandler):
- 
-    def do_GET(self):
 
-        ratelimit_response: RateLimitResponse = r.limit("global")
-        if not ratelimit_response["is_allowed"]:
-            self.send_response(429)
-            self.send_header('Content-type','text/plain')
-            self.end_headers()
-            self.wfile.write('Rate limit exceeded'.encode('utf-8'))
-            return
-        self.send_response(200)
-        self.send_header('Content-type','text/plain')
+class handler(BaseHTTPRequestHandler):
+    def do_GET(self):
+        response = ratelimit.limit("global")
+        if response.allowed:
+            self.respond(200, "Hello, world!")
+        else:
+            self.respond(429, "Rate limit exceeded")
+
+    def respond(self, status, text):
+        self.send_response(status)
+        self.send_header("Content-type", "text/plain")
         self.end_headers()
-        self.wfile.write('Hello, world!'.encode('utf-8'))
-        return
+        self.wfile.write(text.encode("utf-8"))

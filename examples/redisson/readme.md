@@ -17,15 +17,24 @@ author: "noahfschr"
   </p>
 </div>
 
-Example Java code which connect to Upstash with [Redisson](https://github.com/redisson/redisson).
+Example Java code which connects to Upstash with [Redisson](https://github.com/redisson/redisson).
 
 See the [tutorial](https://upstash.com/docs/redis/tutorials/redisson) for details.
+
+### Run
+
+You need Java 17 or newer and Maven 3.9 or newer. `REDIS_URL` is the TCP connection string of your database, which starts with `rediss://`.
+
+```bash
+export REDIS_URL=<YOUR_REDIS_URL>
+mvn compile exec:java
+```
 
 ### Learn More
 
 To learn more about Upstash and its services, check out the following resources:
 
-- [Documentation](https://docs.upstash.com)
+- [Documentation](https://upstash.com/docs)
 - [Website](https://upstash.com)
 - [Blog](https://upstash.com/blog)
 - [Console](https://console.upstash.com)

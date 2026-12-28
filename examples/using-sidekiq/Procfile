@@ -1,1 +1,2 @@
-web: bundle exec rackup & bundle exec sidekiq -r ./sendEmail.rb
+web: bundle exec rackup -o 0.0.0.0 -p ${PORT:-9292}
+worker: bundle exec sidekiq -r ./sendEmail.rb

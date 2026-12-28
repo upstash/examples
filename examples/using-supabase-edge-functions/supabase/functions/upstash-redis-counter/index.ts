@@ -1,40 +1,31 @@
 // Follow this setup guide to integrate the Deno language server with your editor:
-// https://deno.land/manual/getting_started/setup_your_environment
+// https://docs.deno.com/runtime/getting_started/setup_your_environment/
 // This enables autocomplete, go to definition, etc.
 
-import { serve } from "https://deno.land/std@0.177.0/http/server.ts";
-import { Redis } from "https://deno.land/x/upstash_redis@v1.19.3/mod.ts";
+import { Redis } from "@upstash/redis";
 
 console.log(`Function "upstash-redis-counter" up and running!`);
 
-serve(async (_req) => {
-  try {
-    const redis = new Redis({
-      url: Deno.env.get("UPSTASH_REDIS_REST_URL")!,
-      token: Deno.env.get("UPSTASH_REDIS_REST_TOKEN")!,
-    });
+const redis = new Redis({
+  url: Deno.env.get("UPSTASH_REDIS_REST_URL")!,
+  token: Deno.env.get("UPSTASH_REDIS_REST_TOKEN")!,
+});
 
-    const deno_region = Deno.env.get("DENO_REGION");
-    if (deno_region) {
-      // Increment region counter
-      await redis.hincrby("supa-edge-counter", deno_region, 1);
-    } else {
-      // Increment localhost counter
-      await redis.hincrby("supa-edge-counter", "localhost", 1);
-    }
+Deno.serve(async (_req) => {
+  try {
+    // SB_REGION is set to the region of the invocation when deployed
+    const region = Deno.env.get("SB_REGION") ?? "localhost";
+    await redis.hincrby("supa-edge-counter", region, 1);
 
     // Get all values
-    const counterHash: Record<string, number> | null = await redis.hgetall("supa-edge-counter");
-    const counters = Object.entries(counterHash!)
-      .sort(([, a], [, b]) => b - a) // sort desc
-      .reduce((r, [k, v]) => ({ total: r.total + v, regions: { ...r.regions, [k]: v } }), {
-        total: 0,
-        regions: {},
-      });
+    const counterHash = await redis.hgetall<Record<string, number>>("supa-edge-counter");
+    const regions = Object.fromEntries(Object.entries(counterHash ?? {}).sort(([, a], [, b]) => b - a));
+    const total = Object.values(regions).reduce((sum, count) => sum + count, 0);
 
-    return new Response(JSON.stringify({ counters }), { status: 200 });
+    return Response.json({ counters: { total, regions } });
   } catch (error) {
-    return new Response(JSON.stringify({ error: error.message }), { status: 200 });
+    console.error(error);
+    return Response.json({ error: "Could not update the counter" }, { status: 500 });
   }
 });
 

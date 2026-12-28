@@ -1,14 +1,18 @@
 {
   "name": "using-cloudflare-workers",
   "version": "1.0.0",
+  "private": true,
   "description": "See the [article](https://upstash.com/docs/redis/tutorials/cloudflare_workers_with_redis).",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy"
   },
-  "author": "",
   "license": "ISC",
   "dependencies": {
-    "@upstash/redis": "^1.22.0"
+    "@upstash/redis": "^1.41.1"
+  },
+  "devDependencies": {
+    "wrangler": "^4.177.0"
   }
 }

@@ -10,10 +10,6 @@ defmodule RedixDemoWeb.Router do
     plug :put_secure_browser_headers
   end
 
-  pipeline :api do
-    plug :accepts, ["json"]
-  end
-
   scope "/", RedixDemoWeb do
     pipe_through :browser
 
@@ -23,12 +19,7 @@ defmodule RedixDemoWeb.Router do
     get "/:text", PageController, :home
   end
 
-  # Other scopes may use custom stacks.
-  # scope "/api", RedixDemoWeb do
-  #   pipe_through :api
-  # end
-
-  # Enable LiveDashboard and Swoosh mailbox preview in development
+  # Enable LiveDashboard in development
   if Application.compile_env(:redix_demo, :dev_routes) do
     # If you want to use the LiveDashboard in production, you should put
     # it behind authentication and allow only admins to access it.
@@ -41,7 +32,6 @@ defmodule RedixDemoWeb.Router do
       pipe_through :browser
 
       live_dashboard "/dashboard", metrics: RedixDemoWeb.Telemetry
-      forward "/mailbox", Plug.Swoosh.MailboxPreview
     end
   end
 end

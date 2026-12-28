@@ -1,21 +1,27 @@
 const express = require("express");
-const app = express();
-const port = process.env.PORT || 3000;
 const { Redis } = require("@upstash/redis");
 
-const redis = new Redis({
-  url: "REPLACE_HERE",
-  token: "REPLACE_HERE",
+const { UPSTASH_REDIS_REST_URL, UPSTASH_REDIS_REST_TOKEN, PORT = 3000 } = process.env;
+if (!UPSTASH_REDIS_REST_URL || !UPSTASH_REDIS_REST_TOKEN) {
+  throw new Error("UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN must be set");
+}
+
+const redis = Redis.fromEnv();
+const app = express();
+
+app.get("/favicon.ico", (req, res) => {
+  res.sendStatus(204);
 });
 
 app.get(["/", "/:name"], async (req, res) => {
-  const greeting = "<h1>Hello From Node on Fly!</h1>";
-  if (req.url !== "/favicon.ico") {
-    const data = await redis.incr("count");
-    res.send(`${greeting}</br> Counter: ${data}`);
-  } else {
-    res.send("");
-  }
+  const count = await redis.incr("count");
+  res.send(`<h1>Hello From Node on Fly!</h1><br> Counter: ${count}`);
 });
 
-app.listen(port, () => console.log(`HelloNode app listening on port ${port}!`));
+const server = app.listen(PORT, (err) => {
+  if (err) throw err;
+  console.log(`HelloNode app listening on port ${PORT}!`);
+});
+
+process.once("SIGINT", () => server.close());
+process.once("SIGTERM", () => server.close());

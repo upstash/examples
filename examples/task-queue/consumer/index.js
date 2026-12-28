@@ -1,29 +1,23 @@
-const Queue = require("bull");
+const { Worker } = require("bullmq");
 
-const settings = {
-  stalledInterval: 300000, // How often check for stalled jobs (use 0 for never checking).
-  guardInterval: 300000, // Poll interval for delayed jobs and added jobs.
-  drainDelay: 300, // A timeout for when the queue is in drained state (empty waiting for jobs).
-};
+if (!process.env.REDIS_URL) {
+  throw new Error("REDIS_URL is not set");
+}
 
-const taskQueue = new Queue(
+const worker = new Worker(
   "employee registration",
-  {
-    redis: {
-      port: 32016,
-      host: "us1-upward-ant-32016.upstash.io",
-      password: "ake4ff120d6b4216df220736be7eab087",
-      tls: {},
-    },
+  async (job) => {
+    console.log(job.data);
   },
-  settings,
+  {
+    connection: { url: process.env.REDIS_URL },
+    stalledInterval: 300000, // How often to check for stalled jobs, in milliseconds.
+    drainDelay: 300, // How long to block waiting for a job when the queue is empty, in seconds.
+  },
 );
 
-taskQueue
-  .process(function (job, done) {
-    console.log(job.data);
-    done();
-  })
-  .catch((err) => {
-    console.log(err);
-  });
+worker.on("failed", (job, err) => console.error(`Job ${job?.id} failed`, err));
+worker.on("error", (err) => console.error("Worker error", err));
+
+process.once("SIGINT", () => worker.close());
+process.once("SIGTERM", () => worker.close());

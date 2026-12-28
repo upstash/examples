@@ -1,37 +1,30 @@
-use std::env;
+use std::{env, error::Error, time::Duration};
 
-extern crate redis;
 use redis::Commands;
 
-
-fn fetch_an_integer(connection_link:&str) -> redis::RedisResult<isize> {
-
+fn fetch_an_integer(connection_link: &str) -> redis::RedisResult<isize> {
     let client = redis::Client::open(connection_link)?;
+    let mut con = client.get_connection_with_timeout(Duration::from_secs(10))?;
 
-    let mut con = client.get_connection()?;
-    let _ : () = con.set("meaning-of-life", 42)? ;
-
-    assert_eq!(con.get("meaning-of-life"), Ok(42));
+    let _: () = con.set("meaning-of-life", 42)?;
     con.get("meaning-of-life")
 }
 
-fn main() {
+fn require_env(name: &str) -> Result<String, String> {
+    env::var(name).map_err(|_| format!("{name} is not set"))
+}
 
-    let host = match env::var("UPSTASH_REDIS_HOST") {
-        Ok(val) => val,
-        Err(_e) => "none".to_string(),
-    };
-    let password = match env::var("UPSTASH_REDIS_PASSWORD") {
-        Ok(val) => val,
-        Err(_e) => "none".to_string(),
-    };
-    let port = match env::var("UPSTASH_REDIS_PORT") {
-        Ok(val) => val,
-        Err(_e) => "none".to_string(),
-    };
+fn main() -> Result<(), Box<dyn Error>> {
+    let host = require_env("UPSTASH_REDIS_HOST")?;
+    let password = require_env("UPSTASH_REDIS_PASSWORD")?;
+    let port = require_env("UPSTASH_REDIS_PORT")?;
 
-    let connection_link = format!("redis://:{}@{}:{}", password, host, port);
+    // Upstash requires TLS, so the scheme is rediss://
+    let connection_link = format!("rediss://:{password}@{host}:{port}");
 
-    let _ = fetch_an_integer(&connection_link);
+    let value = fetch_an_integer(&connection_link)?;
+    assert_eq!(value, 42);
+    println!("meaning-of-life: {value}");
 
+    Ok(())
 }

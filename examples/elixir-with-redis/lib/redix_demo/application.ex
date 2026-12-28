@@ -7,32 +7,23 @@ defmodule RedixDemo.Application do
 
   @impl true
   def start(_type, _args) do
+    redis_url =
+      System.get_env("REDIS_URL") ||
+        raise """
+        environment variable REDIS_URL is missing.
+        For example: rediss://default:YOUR_TOKEN@YOUR_ENDPOINT.upstash.io:6379
+        """
 
-    [_, password, host, port] = Regex.run(
-      ~r{(.+):(.+)@(.+):(\d+)},
-      System.get_env("REDIS_URL"),
-      capture: :all_but_first
-    )
-    port = elem(Integer.parse(port), 0)
+    # The private Upstash address inside of a Fly.io organization is IPv6 only
+    socket_opts = if System.get_env("REDIS_IPV6") in ~w(true 1), do: [:inet6], else: []
 
     children = [
       RedixDemoWeb.Telemetry,
       {DNSCluster, query: Application.get_env(:redix_demo, :dns_cluster_query) || :ignore},
       {Phoenix.PubSub, name: RedixDemo.PubSub},
-      # Start the Finch HTTP client for sending emails
-      {Finch, name: RedixDemo.Finch},
-      # Start a worker by calling: RedixDemo.Worker.start_link(arg)
-      # {RedixDemo.Worker, arg},
+      {Redix, {redis_url, [name: :redix, socket_opts: socket_opts]}},
       # Start to serve requests, typically the last entry
-      RedixDemoWeb.Endpoint,
-      {
-        Redix,
-        name: :redix,
-        host: host,
-        port: port,
-        password: password,
-        # socket_opts: [:inet6]
-      }
+      RedixDemoWeb.Endpoint
     ]
 
     # See https://hexdocs.pm/elixir/Supervisor.html

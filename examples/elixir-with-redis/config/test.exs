@@ -7,11 +7,8 @@ config :redix_demo, RedixDemoWeb.Endpoint,
   secret_key_base: "Ml7/GCWgl8r4AbNTRsI0TPlgP0RKjtX9Erebx90NKacM9tWbsRYc0Fq3fUh/yPev",
   server: false
 
-# In test we don't send emails.
-config :redix_demo, RedixDemo.Mailer, adapter: Swoosh.Adapters.Test
-
-# Disable swoosh api client as it is only required for production adapters.
-config :swoosh, :api_client, false
+# Answer requests to the weather API from the tests
+config :redix_demo, :weather_req_options, plug: {Req.Test, RedixDemoWeb.PageController}
 
 # Print only warnings and errors during test
 config :logger, level: :warning

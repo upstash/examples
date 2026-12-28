@@ -1,10 +1,14 @@
 service: serverless-rate-limiting
-frameworkVersion: '2'
+frameworkVersion: '4'
+
 provider:
   name: aws
-  runtime: nodejs12.x
-  lambdaHashingVersion: 20201221
+  runtime: nodejs24.x
   region: us-west-1
+  environment:
+    UPSTASH_REDIS_REST_URL: ${env:UPSTASH_REDIS_REST_URL}
+    UPSTASH_REDIS_REST_TOKEN: ${env:UPSTASH_REDIS_REST_TOKEN}
+
 functions:
   hello:
     handler: handler.hello

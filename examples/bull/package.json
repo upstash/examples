@@ -1,14 +1,15 @@
 {
-  "name": "bull",
+  "name": "using-bullmq",
   "version": "1.0.0",
-  "description": "",
+  "private": true,
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "start": "node --env-file=.env index.js",
+    "produce": "node --env-file=.env producer.js"
   },
-  "author": "",
   "license": "ISC",
   "dependencies": {
-    "bull": "^4.11.2"
+    "bullmq": "^6.9.3",
+    "ioredis": "^6.2.0"
   }
 }

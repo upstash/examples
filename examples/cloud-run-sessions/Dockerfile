@@ -1,6 +1,7 @@
-# Use the official lightweight Node.js 12 image.
 # https://hub.docker.com/_/node
-FROM node:12-slim
+FROM node:24-slim
+
+ENV NODE_ENV=production
 
 # Create and change to the app directory.
 WORKDIR /usr/src/app
@@ -11,10 +12,12 @@ WORKDIR /usr/src/app
 COPY package*.json ./
 
 # Install production dependencies.
-RUN npm install
+RUN npm install --omit=dev
 
 # Copy local code to the container image.
 COPY . ./
 
+USER node
+
 # Run the web service on container startup.
-CMD [ "npm", "start" ]
+CMD [ "node", "index.js" ]

@@ -1,24 +1,15 @@
 "use strict";
 
-const Redis = require("redis");
+const { createClient } = require("redis");
 
-if (typeof client === "undefined") {
-  const client = Redis.createClient({
-    host: "us1-full-bug-31874.upstash.io",
-    port: "31874",
-    password: "12345",
-  });
-}
+// Created outside the handler so warm invocations reuse the connection
+const client = createClient({ url: process.env.REDIS_URL });
+client.on("error", (err) => console.error("Redis error", err));
 
-module.exports.hello = (event, context, callback) => {
-  context.callbackWaitsForEmptyEventLoop = false;
-
-  // client.on("error", function(err) {
-  //     throw err;
-  // });
-  client.set("foo", "bar", function (err, dat) {
-    console.log(dat);
-    console.log(err);
-    callback(null, { response: dat });
-  });
+module.exports.hello = async () => {
+  if (!client.isOpen) {
+    await client.connect();
+  }
+  const response = await client.set("foo", "bar");
+  return { response };
 };

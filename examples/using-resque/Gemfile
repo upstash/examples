@@ -1,7 +1,9 @@
 source "https://rubygems.org"
 
-gem "resque", "2.6.0"
-gem 'resque-scheduler'
+gem "redis", "6.1.1"
+gem "resque", "3.3.2"
+gem "resque-scheduler", "5.2.1"
 
-
-gem "redis", "5.3.0"
+# Servers for resque-web
+gem "puma", "~> 8.2"
+gem "rackup", "~> 2.3"

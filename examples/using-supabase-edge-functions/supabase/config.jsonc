@@ -1,0 +1,21 @@
+{
+  "$schema": "https://supabase.com/schemas/config/v1.json",
+  // Everything that is not set here uses the CLI defaults. For the full reference, visit:
+  // https://supabase.com/docs/guides/local-development/cli/config
+  "project_id": "using-supabase-edge-functions",
+  "db": {
+    // Has to match the version of your remote database
+    "major_version": 17
+  },
+  "edge_runtime": {
+    "deno_version": 2
+  },
+  "functions": {
+    "upstash-redis-counter": {
+      // The counter is public
+      "verify_jwt": false,
+      "import_map": "./functions/upstash-redis-counter/deno.json",
+      "entrypoint": "./functions/upstash-redis-counter/index.ts"
+    }
+  }
+}

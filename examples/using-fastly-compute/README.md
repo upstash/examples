@@ -18,13 +18,34 @@ author: "enesakar"
   </p>
 </div>
 
-See the [blog post](https://blog.upstash.com/fastly-compute-edge-with-redis) to learn more.
+See the [blog post](https://upstash.com/blog/fastly-compute-edge-with-redis) to learn more.
+
+### Run Locally
+
+In `fastly.toml`, replace `https://YOUR_ENDPOINT.upstash.io` with the REST URL of your database. Then run:
+
+```bash
+npm install
+export UPSTASH_REDIS_REST_URL=<YOUR_REST_URL>
+export UPSTASH_REDIS_REST_TOKEN=<YOUR_REST_TOKEN>
+npm run dev
+```
+
+Open http://127.0.0.1:7676.
+
+### Deploy
+
+```bash
+npm run deploy
+```
+
+The first deploy asks for the host of your database (`YOUR_ENDPOINT.upstash.io`), its REST URL and its REST token. It creates the `upstash-db` backend and the `upstash` secret store from them.
 
 ### Learn More
 
 To learn more about Upstash and its services, check out the following resources:
 
-- [Documentation](https://docs.upstash.com)
+- [Documentation](https://upstash.com/docs)
 - [Website](https://upstash.com)
 - [Blog](https://upstash.com/blog)
 - [Console](https://console.upstash.com)

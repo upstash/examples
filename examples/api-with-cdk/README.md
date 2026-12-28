@@ -17,15 +17,34 @@ author: "noahfschr"
   </p>
 </div>
 
-This example implements a Serverless Histogram API powered by serverless Redis ([Upstash](https://upstash.com)).
+This example deploys a Lambda function behind a REST API with the AWS CDK. The function increments a counter in serverless Redis ([Upstash](https://upstash.com)).
 
-See the [tutorial](https://upstash.com/docs/redis/tutorials/histogram) for details.
+See the [tutorial](https://upstash.com/docs/redis/tutorials/api_with_cdk) for details.
+
+### Deploy
+
+You need an AWS account with [credentials set up](https://docs.aws.amazon.com/cdk/v2/guide/configure-access.html). If you have not used the CDK in this account and region before, run `npx cdk bootstrap` once.
+
+```bash
+npm install
+export UPSTASH_REDIS_REST_URL=<YOUR_REST_URL>
+export UPSTASH_REDIS_REST_TOKEN=<YOUR_REST_TOKEN>
+npx cdk deploy
+```
+
+The output holds the URL of the API. Run `npx cdk destroy` to remove everything again.
+
+### Test
+
+```bash
+npm test
+```
 
 ### Learn More
 
 To learn more about Upstash and its services, check out the following resources:
 
-- [Documentation](https://docs.upstash.com)
+- [Documentation](https://upstash.com/docs)
 - [Website](https://upstash.com)
 - [Blog](https://upstash.com/blog)
 - [Console](https://console.upstash.com)

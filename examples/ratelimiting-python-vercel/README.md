@@ -29,14 +29,14 @@ author: "chronark"
 ### Prerequisites
 
 In order to run this locally, you will need python installed and an Upstash Redis database.
-If you don't have a database ready, you can learn how to do it [here](https://docs.upstash.com/redis)
+If you don't have a database ready, you can learn how to do it [here](https://upstash.com/docs/redis)
 
 ### Quickstart
 
 1. Clone the repo
    ```sh
    $ git clone https://github.com/upstash/examples.git
-   $ cd examples/ratelimiting-python-vercel
+   $ cd examples/examples/ratelimiting-python-vercel
    ```
 2. Create the project on Vercel
 
@@ -61,7 +61,7 @@ If you don't have a database ready, you can learn how to do it [here](https://do
 
 To learn more about Upstash and its services, check out the following resources:
 
-- [Documentation](https://docs.upstash.com)
+- [Documentation](https://upstash.com/docs)
 - [Website](https://upstash.com)
 - [Blog](https://upstash.com/blog)
 - [Console](https://console.upstash.com)

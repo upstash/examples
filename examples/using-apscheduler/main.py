@@ -1,7 +1,7 @@
 import os
-import sys
-from datetime import datetime
 import random
+import sys
+import time
 
 from apscheduler.jobstores.redis import RedisJobStore
 from apscheduler.executors.pool import ThreadPoolExecutor, ProcessPoolExecutor
@@ -9,10 +9,10 @@ from apscheduler.schedulers.background import BackgroundScheduler
 
 host = os.environ['UPSTASH_REDIS_HOST']
 password = os.environ['UPSTASH_REDIS_PASSWORD']
-port = os.environ['UPSTASH_REDIS_PORT']
+port = int(os.environ['UPSTASH_REDIS_PORT'])
 
 jobstores = {
-    'default': RedisJobStore(jobs_key='jobs', run_times_key='running', host=host, port=port, password=password)
+    'default': RedisJobStore(jobs_key='jobs', run_times_key='running', host=host, port=port, password=password, ssl=True)
 }
 executors = {
     'default': ThreadPoolExecutor(100),
@@ -64,6 +64,8 @@ if __name__ == '__main__':
 
     print('Press Ctrl+{0} to exit'.format('Break' if os.name == 'nt' else 'C'))
     # Instead of while looping, have some long-running processes. When the main process terminates, so does the scheduler.
-    while True:
-        # Keep the process running
-        pass
+    try:
+        while True:
+            time.sleep(1)
+    except KeyboardInterrupt:
+        scheduler.shutdown()

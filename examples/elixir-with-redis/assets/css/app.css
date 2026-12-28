@@ -1,5 +1,6 @@
-@import "tailwindcss/base";
-@import "tailwindcss/components";
-@import "tailwindcss/utilities";
+@import "tailwindcss" source(none);
+@source "../../lib/redix_demo_web";
 
-/* This file is for your main application CSS */
+@theme {
+  --color-brand: #00c98d;
+}
