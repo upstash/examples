@@ -40,8 +40,9 @@ export const DeleteTodo: React.FC<DeleteTodoProps> = ({ id }) => {
 
       <Button
         disabled={loading}
-        variant="destructive"
+        variant="outline"
         size="sm"
+        aria-label="Delete"
         onClick={() => setOpen(true)}
       >
         <Trash className="w-4 h-4" />

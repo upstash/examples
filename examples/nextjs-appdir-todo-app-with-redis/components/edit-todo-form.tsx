@@ -78,13 +78,15 @@ export const EditTodo: React.FC<EditTodoFormProps> = ({ id, value }) => {
     <>
       <Sheet>
         <SheetTrigger asChild>
-          <PencilIcon className="w-5 h-5 hover:cursor-pointer hover:text-indigo-300" />
+          <Button variant="outline" size="sm" aria-label="Edit">
+            <PencilIcon className="w-4 h-4" />
+          </Button>
         </SheetTrigger>
         <SheetContent>
           <Form {...form}>
             <form
               onSubmit={form.handleSubmit(onSubmit)}
-              className="flex flex-col w-full grid-cols-12 gap-2 px-2 py-4 mt-5 border rounded-lg md:px-4 focus-within:shadow-xs"
+              className="mt-5 flex flex-col gap-2"
             >
               <Label htmlFor="todo" className="mt-3 text-left w-fit">
                 Task

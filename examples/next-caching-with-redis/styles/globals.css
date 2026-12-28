@@ -1,29 +1,5 @@
 @import "tailwindcss";
 
-@theme {
-  --color-gray-50: var(--color-zinc-50);
-  --color-gray-100: var(--color-zinc-100);
-  --color-gray-300: var(--color-zinc-300);
-  --color-gray-500: var(--color-zinc-500);
-  --color-gray-700: var(--color-zinc-700);
-  --color-gray-800: var(--color-zinc-800);
-  --color-gray-900: var(--color-zinc-900);
-  --color-primary-50: var(--color-emerald-50);
-  --color-primary-600: var(--color-emerald-600);
-  --color-primary-700: var(--color-emerald-700);
-  --color-primary-900: var(--color-emerald-900);
-}
-
-@layer base {
-  body {
-    @apply antialiased text-gray-900;
-  }
-
-  a {
-    @apply transition;
-  }
-
-  pre {
-    @apply bg-gray-800 text-gray-50 p-6 rounded-lg text-sm
-  }
+body {
+  @apply bg-neutral-50 text-neutral-950 antialiased dark:bg-neutral-950 dark:text-neutral-50;
 }

@@ -72,14 +72,14 @@ export const FeedbackForm = () => {
     <Form {...form}>
       <form
         onSubmit={form.handleSubmit(onSubmit)}
-        className="flex flex-col w-full grid-cols-12 gap-2 px-2 py-4 mt-5 border rounded-lg md:px-4 focus-within:shadow-xs max-w-lg"
+        className="mt-6 flex flex-col gap-5 rounded-md border bg-card p-5"
       >
-        <FormLabel className="mt-3">Name</FormLabel>
         <FormField
           control={form.control}
           name="name"
           render={({ field }) => (
             <FormItem>
+              <FormLabel>Name</FormLabel>
               <FormControl>
                 <Input placeholder="Your name" {...field} />
               </FormControl>
@@ -87,12 +87,12 @@ export const FeedbackForm = () => {
             </FormItem>
           )}
         />
-        <FormLabel className="mt-3">Contact Number</FormLabel>
         <FormField
           control={form.control}
           name="number"
           render={({ field }) => (
             <FormItem>
+              <FormLabel>Contact Number</FormLabel>
               <FormControl>
                 <Input placeholder="Your number" {...field} />
               </FormControl>
@@ -100,12 +100,12 @@ export const FeedbackForm = () => {
             </FormItem>
           )}
         />
-        <FormLabel className="mt-3">Email</FormLabel>
         <FormField
           control={form.control}
           name="email"
           render={({ field }) => (
             <FormItem>
+              <FormLabel>Email</FormLabel>
               <FormControl>
                 <Input placeholder="Your email" {...field} />
               </FormControl>
@@ -113,12 +113,12 @@ export const FeedbackForm = () => {
             </FormItem>
           )}
         />
-        <FormLabel className="mt-3">Message</FormLabel>
         <FormField
           control={form.control}
           name="message"
           render={({ field }) => (
             <FormItem>
+              <FormLabel>Message</FormLabel>
               <FormControl>
                 <Textarea placeholder="Your feedback/message" {...field} />
               </FormControl>
@@ -129,7 +129,7 @@ export const FeedbackForm = () => {
 
         <Button
           type="submit"
-          className="mt-5 w-fit"
+          className="w-fit"
           disabled={isLoading || !form.formState.isValid}
         >
           Submit
