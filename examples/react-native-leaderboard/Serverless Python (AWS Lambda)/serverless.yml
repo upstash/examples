@@ -1,12 +1,14 @@
-org: omeraytac
-app: upstash-react-native-project
 service: upstash-react-native-project
-frameworkVersion: '2 || 3'
+frameworkVersion: '4'
+
+# Loads .env
+useDotenv: true
 
 provider:
   name: aws
-  runtime: python3.8
-  lambdaHashingVersion: '20201221'
+  runtime: python3.13
+  environment:
+    REDIS_URL: ${env:REDIS_URL}
 
 functions:
   addScore:
