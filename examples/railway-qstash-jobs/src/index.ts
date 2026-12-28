@@ -82,13 +82,14 @@ app.get("/health", (c) => c.json({ ok: true }));
 
 // Enqueue a job: QStash delivers it to /api/jobs/process, retrying on failure.
 app.post("/api/jobs", async (c) => {
-  const body = await c.req.json().catch(() => null);
+  // Not trusted: every field is checked below
+  const body = await c.req.json<{ type: JobType; input?: unknown; delay?: number; dedupId?: string }>().catch(() => null);
   const type = body?.type;
   const input = typeof body?.input === "string" ? body.input.trim() : "";
   const delay = body?.delay ?? 0;
   const dedupId = body?.dedupId;
 
-  if (!JOB_TYPES.includes(type)) {
+  if (!type || !JOB_TYPES.includes(type)) {
     return c.json({ error: `type must be one of ${JOB_TYPES.join(", ")}` }, 400);
   }
   if (!input || input.length > 200) {
