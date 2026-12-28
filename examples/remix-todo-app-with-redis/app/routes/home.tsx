@@ -1,20 +1,19 @@
-import type { ActionFunction, LoaderFunction } from "remix";
-import type { Todo } from "~/components/todo-item";
-import { Form, useLoaderData, useTransition, redirect } from "remix";
+import type { Route } from "./+types/home";
+import { Form, redirect, useNavigation } from "react-router";
 import TodoItem from "~/components/todo-item";
-import { fetchData, insertOrUpdateData } from "~/utils/database";
+import { fetchData, insertOrUpdateData } from "~/utils/database.server";
 import { useEffect, useRef } from "react";
 
-export const loader: LoaderFunction = async () => {
-  return await fetchData();
-};
+export async function loader() {
+  return { todos: await fetchData() };
+}
 
-export const action: ActionFunction = async ({ request }) => {
+export async function action({ request }: Route.ActionArgs) {
   const form = await request.formData();
 
   if (request.method === "POST") {
     const text = form.get("text");
-    if (!text) return redirect("/");
+    if (typeof text !== "string" || !text.trim()) return redirect("/");
 
     const id = Date.now().toString();
     await insertOrUpdateData(id, { text, status: false });
@@ -30,14 +29,14 @@ export const action: ActionFunction = async ({ request }) => {
   }
 
   return redirect("/");
-};
+}
 
-export default function Index() {
-  const transition = useTransition();
-  const todos: Todo[] = useLoaderData();
+export default function Home({ loaderData }: Route.ComponentProps) {
+  const navigation = useNavigation();
+  const { todos } = loaderData;
 
-  const isCreating = transition.submission?.method === "POST";
-  const isAdding = transition.state === "submitting" && isCreating;
+  const isCreating = navigation.formMethod === "POST";
+  const isAdding = navigation.state === "submitting" && isCreating;
 
   const uncheckedTodos = todos.filter((todo) => !todo.status);
   const checkedTodos = todos.filter((todo) => todo.status);
@@ -60,6 +59,7 @@ export default function Index() {
           name="text"
           autoComplete="off"
           className="input"
+          aria-label="Add todo"
           placeholder="What needs to be done?"
           disabled={isCreating}
         />
