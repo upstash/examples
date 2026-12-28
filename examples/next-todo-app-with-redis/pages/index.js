@@ -83,7 +83,7 @@ const Index = () => {
       <p className="repo-link">
         <a
           target="_blank"
-          href="https://github.com/upstash/redis-examples/tree/master/next-todo-app-with-redis"
+          href="https://github.com/upstash/examples/tree/main/examples/next-todo-app-with-redis"
           rel="noreferrer"
         >
           View source on GitHub

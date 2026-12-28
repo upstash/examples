@@ -23,20 +23,34 @@ author: "ademilter"
 
 [Demo](https://next-todo-app-with-redis.vercel.app/)
 
-### Developing
+The todos are stored in a Redis hash with [@upstash/redis](https://github.com/upstash/redis-js). See `lib/redis.js` and `pages/api/todo`.
 
-Once you've created a project and installed dependencies with `yarn` start a
-development server:
+## Getting Started
 
-```bash
-yarn run dev
-```
+1. Clone the repo
+   ```sh
+   git clone https://github.com/upstash/examples.git
+   cd examples/examples/next-todo-app-with-redis
+   ```
+2. Install the packages
+   ```sh
+   npm install
+   ```
+3. Create a Redis database in the [Upstash Console](https://console.upstash.com) and set `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` in `.env.local`
+   ```sh
+   cp .env.example .env.local
+   ```
+4. Start the development server
+   ```sh
+   npm run dev
+   ```
+5. Open [http://localhost:3000](http://localhost:3000) with your browser.
 
 ### Learn More
 
 To learn more about Upstash and its services, check out the following resources:
 
-- [Documentation](https://docs.upstash.com)
+- [Documentation](https://upstash.com/docs)
 - [Website](https://upstash.com)
 - [Blog](https://upstash.com/blog)
 - [Console](https://console.upstash.com)
