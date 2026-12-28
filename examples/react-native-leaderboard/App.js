@@ -1,25 +1,10 @@
 import React from "react";
-import {
-  StyleSheet,
-  Animated,
-  ScrollView,
-  ImageBackground,
-  View,
-  Dimensions,
-  TouchableHighlight,
-  Text,
-  Alert,
-  TextInput,
-  StatusBar,
-  Button,
-  Platform,
-  NativeModules,
-  TouchableOpacity,
-  Image,
-} from "react-native";
-import { SafeAreaProvider, useSafeAreaInsets, SafeAreaView, useSafeAreaFrame } from "react-native-safe-area-context";
-import { NavigationContainer, navigation } from "@react-navigation/native";
+import { Alert, Dimensions, StatusBar, Text, TextInput, TouchableHighlight, View } from "react-native";
+import "react-native-gesture-handler";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { NavigationContainer } from "@react-navigation/native";
 import { createStackNavigator } from "@react-navigation/stack";
+import { API_URL } from "./config";
 import { navigationRef } from "./RootNavigation";
 import LeaderboardScreen from "./Leaderboard";
 
@@ -27,15 +12,11 @@ class Appp extends React.Component {
   constructor() {
     super();
     this.state = {
-      loading: true,
-      authenticated: false,
       firstname: "",
       lastname: "",
       score: null,
     };
   }
-
-  async componentDidMount() {}
 
   async addScore() {
     if (isNaN(this.state.score)) {
@@ -46,30 +27,31 @@ class Appp extends React.Component {
       Alert.alert("Error", "Please fill in the blanks.");
       return;
     }
-    await fetch("https://f571j8y8s1.execute-api.us-east-1.amazonaws.com/add", {
-      method: "POST",
-      headers: {
-        Accept: "application/json",
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        firstname: this.state.firstname,
-        lastname: this.state.lastname,
-        score: parseInt(this.state.score),
-      }),
-    })
-      .then((response) => response.json())
-      .then((data) => {
-        if (data.message === "Score added successfully!") {
-          Alert.alert("Done!", "Score added successfully!");
-        } else {
-          Alert.alert("Error", "Please try again later.");
-        }
-      })
-      .catch((err) => {
-        console.error(err);
-        Alert.alert("Error", "Please try again later.");
+    if (!API_URL) {
+      Alert.alert("Error", "Set API_URL in config.js.");
+      return;
+    }
+    try {
+      const response = await fetch(`${API_URL}/add`, {
+        method: "POST",
+        headers: {
+          Accept: "application/json",
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          firstname: this.state.firstname,
+          lastname: this.state.lastname,
+          score: parseInt(this.state.score, 10),
+        }),
       });
+      if (!response.ok) {
+        throw new Error(`Unexpected status ${response.status}`);
+      }
+      Alert.alert("Done!", "Score added successfully!");
+    } catch (err) {
+      console.error(err);
+      Alert.alert("Error", "Please try again later.");
+    }
   }
   render() {
     this.height = Math.round(Dimensions.get("screen").height);
@@ -228,7 +210,7 @@ const config2 = {
   },
 };
 
-function App({ navigation }) {
+function App() {
   return (
     <NavigationContainer ref={navigationRef}>
       <Stack.Navigator>
