@@ -1,0 +1,12 @@
+{
+  "name": "upstash-react-native-project",
+  "private": true,
+  "scripts": {
+    "deploy": "serverless deploy",
+    "remove": "serverless remove"
+  },
+  "devDependencies": {
+    "serverless": "^4.50.0",
+    "serverless-python-requirements": "^6.1.2"
+  }
+}
